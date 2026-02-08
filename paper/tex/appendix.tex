@@ -1,0 +1,422 @@
+%\appendix
+\appendices
+
+\section{Existing Work on Conflict Detection}%
+
+\subsection{Conflict Definitions}
+\label{apdx:work}
+
+We map conflict definitions from existing studies into our framework, covering nine out of the ten conflict types, only the \textit{Force Action} conflict does not appear in prior work. A key challenge is the lack of consistent terminology across the literature, where the same conflict type is often described under different names or definitions. Our framework resolves this by providing a unified mapping, which not only organizes existing research but also highlights commonalities and differences.
+
+\begin{table}[h]
+    \captionsetup{font=footnotesize}
+    \caption{Mapping existing work to our definition.}
+    \centering
+    % \begin{scriptsize}
+    \resizebox{0.95\linewidth}{!}{
+        \begin{tabular}{l|p{7cm}}
+            % \begin{tabular}{p{1.3cm}|p{6.7cm}}
+            \hline
+            Name & Previous Work       \\ \hline
+            \hline
+            \makecell[l]{Duplication   \\Action} & Action-Action Repeat~\cite{alhanahnah2020scalable}, Exclusive Event Coordination~\cite{alhanahnah2020scalable}, Condition Inconsistency Conflict~\cite{ibrhim2020formal}, Opposite Execution Actions Conflict~\cite{fu2020conflict}, Conditional Mutex Conflict~\cite{fu2020conflict}, Same Repeated Attributes~\cite{celik2019iotguard,celik2018soteria}, Action Duplicate~\cite{lin2024cp,wang2019charting}, Redundancies~\cite{corno2019empowering}, Inconsistent Events~\cite{celik2018soteria}, Rule Dependency Conflict~\cite{ibrhim2020formal}. \\ \hline
+            \makecell[l]{Contradictory \\Action}  &Action-Action Conflict~\cite{alhanahnah2020scalable}, Inconsistencies~\cite{corno2019empowering}, Numeric Device Conflict~\cite{ma2017cityguard}, Opposite Device Conflict~\cite{ma2017cityguard}, Race Condition~\cite{chi2023detecting}, Potential Race Condition~\cite{chi2023detecting}, Action Revert~\cite{lin2024cp,chi2023detecting,wang2019charting}, Action Conflict~\cite{lin2024cp,chi2022delay,wang2019charting}, Function-Function Conflict~\cite{huang2021conflict}, Action Interference Threats~\cite{chi2020cross}, Value Inconsistency Conflict~\cite{ibrhim2020formal}, Non-Specified Conflict~\cite{ibrhim2020formal}, Attributes of Conflicting Values~\cite{celik2019iotguard,celik2018soteria}, Race Condition of Events~\cite{celik2019iotguard,celik2018soteria}, Contradictory Action~\cite{brackenbury2019users},  Conflict Device Commands~\cite{liang2016systematically}.                     \\ \hline
+            \makecell[l]{Accumulation  \\Impact} & Cumulative Environment Impact Conflict~\cite{huang2021conflict}, Additive Environmental Conflict~\cite{ma2017cityguard}.                             \\\hline
+            \makecell[l]{Reduction     \\Impact} &Opposite Environment Impact Conflict~\cite{huang2021conflict}, Value Inconsistency Conflict~\cite{ibrhim2020formal}, Non-Specified Conflict~\cite{ibrhim2020formal}, Environmental Conflict~\cite{fu2020conflict}, Contradictory Action~\cite{brackenbury2019users}, Opposite Envionmental Conflict~\cite{ma2017cityguard}.                \\ \hline
+            \makecell[l]{Block         \\Action} &Action Breaking~\cite{yu2022tapinspector}, Device disabling~\cite{yu2022tapinspector}.                                  \\ \hline
+            \makecell[l]{Disorder      \\Action} & Disordered Action Scheduling~\cite{yu2022tapinspector}, Action Overriding~\cite{yu2022tapinspector}, Condition Dynamic Blocking~\cite{yu2022tapinspector}, Scheduled Condition Blocking~\cite{yu2022tapinspector}, Action Disordering Attack~\cite{chi2022delay}, Condition Disabling Attack~\cite{chi2022delay}, Condition Enabling Attack~\cite{chi2022delay}, Delayed Parallel Execution~\cite{chi2022delay}, Delayed Chained Execution~\cite{chi2022delay}, Nondeterministic Timing~\cite{brackenbury2019users}, Duration Device Conflict~\cite{ma2017cityguard}, Dependent Environmental Conflict~\cite{ma2017cityguard}.                             \\ \hline
+            \makecell[l]{Chain         \\Enable} & Condition Enabling~\cite{chi2023detecting}, Chained Execution~\cite{chi2023detecting}, Chained Execution~\cite{chi2022delay}, Overlapping Attack~\cite{chi2022delay}, Transitive Envionment Impact Conflict~\cite{huang2021conflict}, Action Trigger~\cite{alhanahnah2020scalable}, Action-Condition Match~\cite{alhanahnah2020scalable}, Trigger Interference Threats~\cite{chi2020cross}, Condition Interference Threats~\cite{chi2020cross}. \\ \hline
+            \makecell[l]{Chain         \\Loop} & Infinite Loop~\cite{chi2023detecting,chi2022delay,brackenbury2019users}, Self Coordination~\cite{alhanahnah2020scalable}, Rule Loop Conflict~\cite{fu2020conflict}, Cycle of Device Attributes~\cite{celik2019iotguard}, Action Loop~\cite{lin2024cp,wang2019charting}, Loops~\cite{corno2019empowering}.                            \\ \hline
+            \makecell[l]{Chain         \\Disable} &Condition Disabling~\cite{chi2023detecting}, Tardy-channel-based Rule Blocking~\cite{yu2022tapinspector}, Condition Dynamic Blocking~\cite{yu2022tapinspector}, Scheduled Condition Blocking~\cite{yu2022tapinspector}, Device disabling~\cite{yu2022tapinspector}, Action-Condition No Match~\cite{alhanahnah2020scalable}, Condition Interference Threats~\cite{chi2020cross}, Condition Block~\cite{wang2019charting}.                               \\ \hline
+        \end{tabular}
+    }
+    % \end{scriptsize}
+    \label{tbl:work}
+\end{table}
+
+\subsection{Behavior Properties}%
+\label{apdx:property}
+
+Table~\ref{tbl:property} provides examples of behavior properties drawn from existing studies, illustrating how behavior property of the form ``Don't [ACTION] when [CONDITION]'' are expressed in practice.
+
+\begin{table}[h]
+    \captionsetup{font=footnotesize}
+    \caption{Examples of behavior properties.}
+    \centering
+    % \begin{scriptsize}
+    \resizebox{0.95\linewidth}{!}{
+        \begin{tabular}{l|l}
+            % \begin{tabular}{p{0.5cm}|p{7cm}}
+            \hline
+            \textbf{ID}   & \textbf{Behavior Property Description}                            \\ \hline
+            \hline
+            \textbf{P.1}  & DON'T unlock the door WHEN the user is not home.                  \\ \hline
+            \textbf{P.2}  & DON'T turn on the oven WHEN the user is not home.                 \\ \hline
+            \textbf{P.3}  & DON'T disarm the security camera WHEN the user is not home.       \\ \hline
+            \textbf{P.4}  & DON'T play music WHEN the location mode is sleeping.              \\ \hline
+            \textbf{P.5}  & DON'T turn on the light WHEN the location mode is sleeping.       \\ \hline
+            \textbf{P.6}  & DON'T turn on the air conditioner WHEN the location mode is away. \\ \hline
+            \textbf{P.7}  & DON'T turn on the water valve WHEN a leak is detected.            \\ \hline
+            \textbf{P.8}  & DON'T unlock the door WHEN smoke is detected.                     \\ \hline
+            \textbf{P.9}  & DON'T turn on the heater WHEN the window is open.                 \\ \hline
+            \textbf{P.10} & DON'T turn on the light WHEN the time is later than 11 p.m.       \\ \hline
+        \end{tabular}
+    }
+    % \end{scriptsize}
+    \label{tbl:property}
+\end{table}
+
+\section{Detailed Design of \toolname{}}
+
+\subsection{Formal Computation of Event Interference}
+\label{apdx:inter}
+For each relation $r$ drawn from the set $\{ L, M, S, F \}$, define the disjunction $r_i \vee r_j$ as the set $\{ r_i, r_j \}$, and define the conjunction $r_i \wedge r_j$ as follows: if $r_i \neq r_j$, then $r_i \wedge r_j = \varnothing$; if $r_i = r_j$, then $r_i \wedge r_j = r_i$ (which is equal to $r_j$). Concretely, when two relations differ, their disjunction simply collects both relations, while their conjunction becomes empty. However, when the two relations are the same, their disjunction remains the single relation, and their conjunction likewise remains that same relation.
+
+Given an event relation $\rho_i = \langle L_i, M_i, S_i, F_i \rangle$, the disjunction and conjunction are defined coordinate-wise as follows:
+
+% \resizebox{0.8\linewidth}{!}{
+%     \begin{minipage}{\linewidth}
+        \begin{gather*}
+            \bigvee_{i=1}^{I} \rho_i = \langle \bigvee_{i=1}^{I} L_i,
+            \bigvee_{i=1}^{I}M_i, \bigvee_{i=1}^{I} S_i, \bigvee_{i=1}^{I} F_i \rangle
+            \\[1ex]
+            \bigwedge_{i=1}^{I} \rho_i = \langle \bigwedge_{i=1}^{I} L_i,
+            \bigwedge_{i=1}^{I}M_i, \bigwedge_{i=1}^{I} S_i, \bigwedge_{i=1}^{I} F_i \rangle
+        \end{gather*}
+%     \end{minipage}
+% }
+
+The trigger interference between two triggers can be calculated as follows:
+
+% \resizebox{0.8\linewidth}{!}{
+%     \begin{minipage}{\linewidth}
+        \begin{align*}
+            \tau\bigl(E\bigl(T_i\bigr), E\bigl(T_j\bigr)\bigr)
+            &= \tau\left(\bigvee\nolimits_{i=1}^{I}\left(\bigwedge\nolimits_{m=1}^{M_i} e_{i,m}\right), \bigvee\nolimits_{j=1}^{J}\left(\bigwedge\nolimits_{n=1}^{N_j} e_{j,n}\right)\right) \\
+            &= \bigvee\nolimits_{i=1}^{I}\left(\bigwedge\nolimits_{m=1}^{M_i}\left[ \bigvee\nolimits_{j=1}^{J}\left(\bigwedge\nolimits_{n=1}^{N_j} \rho(e_{i,m}, e_{j,n})\right)\right]\right)
+        \end{align*}
+%     \end{minipage}
+% }
+
+The action interference between two actions can be calculated as:
+
+% \resizebox{0.8\linewidth}{!}{
+%     \begin{minipage}{\linewidth}
+        $$ \tau\bigl(E\bigl(A_i\bigr), E\bigl(A_j\bigr)\bigr)=\tau\bigl(e_i, e_j\bigr) = \rho\bigl(e_i, e_j\bigr)$$
+%     \end{minipage}
+% }
+
+The chain interference between an action and a trigger is calculated as:
+
+% \resizebox{0.8\linewidth}{!}{
+%     \begin{minipage}{\linewidth}
+        $$ \tau\bigl(E\bigl(A_i\bigr), E\bigl(T_j\bigr)\bigr)
+        =\tau\left(e_i,\bigvee_{j=1}^{J}\left(\bigwedge_{n=1}^{N_j}
+        e_{j,n}\right)\right)=\bigvee_{j=1}^{J}\left(\bigwedge_{n=1}^{N_j}
+        \rho\left(e_i,e_{j,n}\right)\right)$$
+%     \end{minipage}
+% }
+
+\subsection{Device Clusters}%
+\label{apdx:dev_cluster}
+
+We first collected a list of commonly used devices from popular IoT platforms, including Google Smart Home, Apple HomeKit, and SmartThings~\cite{google,apple,smartthings}, and grouped them into clusters following the device clusters in \cite{wang2025privacyguard}. Since \textit{Appliances} is a broad category, we further separated devices with notable safety risks into more specific clusters. For example, ovens and stoves were assigned to the \textit{Fire} category, while faucets and valves were placed in the \textit{Water} category.
+
+\begin{table}[h]
+    \captionsetup{font=footnotesize}
+    \caption{Clusters of commonly used devices.}
+    \centering
+    % \begin{scriptsize}
+    \resizebox{0.95\linewidth}{!}{
+        % \begin{tabular}{p{1cm}|p{7cm}}
+        \begin{tabular}{l|p{7cm}}
+            \hline
+            \textbf{Cluster} & \textbf{Devices}                                      \\ \hline \hline
+            Activity         & activity, bathtub, bed, shower,  sleep                     \\ \hline
+            Alarm            & alarm                                                 \\ \hline
+            Appliance        & appliance, blender, blind, cleaner, A/C, cooler, curtain, dishwasher, dryer, fan, freezer, light, mop, mower, printer, projector, refrigerator, washer, TV, thermostat, vacuum                                                     \\ \hline
+            Battery          & battery                                               \\ \hline
+            Car              & car, vehicle                                           \\ \hline
+            Door             & door, garage, gate,  window                               \\ \hline
+            Fire             &
+            coffee, cooker, cooktop, fireplace, fryer, heater, kettle, microwave, oven, stove \\ \hline
+            Fitness          & step, watch,   wristband                                  \\ \hline
+            Gas              & gas                                                   \\ \hline
+            Health           & body, health, medicine                                  \\ \hline
+            Location         & geolocation                                           \\ \hline
+            Lock             & lock                                                  \\ \hline
+            Monitoring       & camera, audio, image, speech, video                       \\ \hline
+            Music            & player, soundbar, speaker                               \\ \hline
+            Power            & outlet, power                                          \\ \hline
+            Presence         & location mode, occupancy, presence                      \\ \hline
+            Smoke            & dioxide, monoxide, smoke                                \\ \hline
+            Water            & faucet, valve, water, sprayer, sprinkle                   \\ \hline
+        \end{tabular}
+        % \end{scriptsize}
+    }
+    \label{tbl:dev_cluster}
+    % \vspace{-10mm}
+\end{table}
+
+\subsection{Risk Score for Device Clusters}
+\label{apdx:risk_score}
+
+%Safety risk refers to the potential for physical harm, property damage, or critical system failures, while privacy risk concerns the unauthorized collection, use, or disclosure of personal data, and convenience risk relates to service disruptions, loss of functionality, or added effort caused by device malfunctions. The severity of these risks is typically classified as high, medium, or low. High risk denotes a significant potential for severe negative impact, either through frequent occurrences or catastrophic consequences, often threatening life or property. Medium risk represents a moderate potential impact less severe than high risk or less likely to occur, but still noteworthy. Low risk suggests minimal or negligible impact, where consequences are minor, rare, and generally manageable.
+Safety risk refers to the potential for physical harm, property damage, or critical system failures. Privacy risk concerns the unauthorized collection, use, or disclosure of personal data. Convenience risk relates to service disruptions, loss of functionality, or added effort caused by device malfunctions. Each risk is classified as high, medium, or low. High risk denotes a significant likelihood of severe impact, often threatening life or property. Medium risk indicates a moderate impact, less severe or less likely, but still notable. Low risk suggests minimal consequences that are rare, minor, and generally manageable.
+
+\vspace{2mm}
+\noindent {\bf Safety Risks.} For smart devices, safety risk is often either severe or negligible, placing most clusters into high or low categories. High risk arises when a device’s state directly compromises protection or creates hazards. For example, active {\em Fire} or {\em Gas} devices can cause fire or explosion if faulty, a {\em Water} device failure may lead to flooding, and a locked {\em Lock} can block evacuation. Similarly, disabling safety-critical devices such as {\em Alarms}, {\em Monitoring} cameras, or {\em Smoke} detectors prevents timely alerts, leaving occupants vulnerable. Even a closed Door can obstruct emergency exits. By contrast, devices not tied to immediate hazards pose only low safety risk, regardless of state.
+%For safety risk, the potential for direct physical harm or property damage with smart devices is typically either severe or negligible, placing most clusters into the high or low risk categories. High safety risk arises when a device's state directly compromises protective functions or creates hazards that threaten life or property. For example, when active, devices in the \textit{Fire} or \textit{Gas} clusters may lead to catastrophic consequences such as fire or explosion if they malfunction, while a \textit{Water} device failure can result in flooding, and a \textit{Lock} in the locked state may obstruct evacuation routes during emergencies. Similarly, in the off state, disabling safety-critical devices such as \textit{Alarms}, \textit{Monitoring} cameras, or \textit{Smoke} detectors prevents timely alerts, leaving occupants unaware of dangers and unable to respond effectively, even a closed \textit{Door} may block emergency exits. By contrast, devices that are not part of front-line hazard carry only low safety risk, regardless of their operational state.
+
+\vspace{2mm}
+\noindent {\bf Privacy risks.} Privacy risk varies with data sensitivity. High risk comes from devices that expose highly sensitive, identifiable, or security-critical information. Examples include {\em Car} and {\em Location} devices that reveal whereabouts, {\em Door} devices that indicate occupancy, {\em Fitness} and {\em Health} trackers that disclose medical data, and {\em Monitoring} devices that capture audio or video. Some risks persist even when devices are inactive. For instance, an unlocked {\em Lock} or a {\em Presence} sensor indicating absence can signal vulnerability. Medium risk applies to devices that reveal personal habits or preferences, such as {\em Activity} sensors, {\em Appliance} and {\em Fire} devices showing usage cycles, or {\em Music} systems reflecting routines. While such data can be exploited when combined with other information, it is less sensitive in isolation. Low risk is assigned to devices that collect only operational or environmental data with little connection to personal identity, such as {\em Smoke}, {\em Gas}, {\em Water}, or {\em Power} sensors, especially when inactive.
+
+%For privacy risk, the level can range from minimal to severe, depending on how sensitive the data are and what could happen if they were exposed. High privacy risk comes from devices that capture or reveal highly sensitive, personally identifiable, or security-critical information. If misused, this type of data could lead to identity theft, financial fraud, or even targeted break-ins. For instance, when active, \textit{Car} and \textit{Location} devices expose precise user whereabouts, \textit{Door} devices can show when the home is empty, \textit{Fitness} and \textit{Health} trackers reveal intimate medical and physiological information, and \textit{Monitoring} devices record private audio or video. Even in the inactive state, some devices remain risky, an unlocked \textit{Lock} or a \textit{Presence} sensor showing absence can still signal household vulnerability. Medium privacy risk applies to devices that reveal personal habits, preferences, or lifestyle patterns. These are private but generally less sensitive and not directly harmful on their own. Examples include \textit{Activity} sensors that track activity patterns, \textit{Appliance} devices and those in the \textit{Fire} cluster that reveal usage cycles, and \textit{Music} systems that reflect daily entertainment routines. While such information could be exploited if combined with other data or analyzed in detail, it does not by itself expose highly sensitive personal details. Low privacy risk is reserved for devices that only collect operational or environmental information with little or no link to personal identity. This includes readings from \textit{Smoke}, \textit{Gas}, \textit{Water}, or \textit{Power} devices, as well as devices in an off state that are not actively recording or transmitting data. In these cases, the information is too general or limited to pose a meaningful threat to privacy.
+
+\vspace{2mm}
+\noindent {\bf Convenience risks.} 
+Convenience risks reflect the impact of device failures on daily life such as disruptions of daily routines or essential services. High risk involves essential utilities whose loss severely disrupts living, for example, failure of {\em Gas} systems (cooking, heating), {\em Power} outlets (electricity supply), or {\em Water} services. Medium risk covers noticeable but manageable disruptions, such as non-functioning {\em Appliance} or {\em Fire} devices that reduce comfort, or dead {\em Batteries} that disable devices without halting daily life. Low risk applies to failures that cause only minor annoyance, such as a broken {\em Music} system that affects entertainment but not essential functions.
+
+%For Convenience Risk, the focus is on how much a device's failure disrupts daily routines or essential services. When devices are functioning normally, the risk is low because they provide their intended services. The risk emerges when devices are turned off or fail to operate. High convenience risk refers to major disruptions to critical utilities or core household functions, causing significant inconvenience or even complete loss of essential services. For example, a failed \textit{Gas} system can cut off cooking and heating, a disabled \textit{Power} outlet can interrupt electricity supply, or a loss of \textit{Water} service can make daily living extremely difficult. Because gas, electricity, and water support almost all home activities, their failure severely impacts daily life. Medium convenience risk reflects disruptions that are noticeable but manageable. In these cases, essential services remain available, but the user must find alternative methods or tolerate reduced efficiency. For instance, turning off \textit{Appliance} or \textit{Fire} devices may eliminate automation and reduce comfort, and a dead \textit{Battery} can stop a device from functioning, but these issues do not prevent normal living, they represent moderate inconvenience rather than critical failure. Low convenience risk is assigned when a device's failure causes only a minor annoyance or the loss of a feature that can be easily bypassed. For example, if a \textit{Music} system stops working, it may reduce entertainment value but has no effect on essential services or overall functionality.
+
+\begin{table}[h]
+    \captionsetup{font=footnotesize}
+    \caption{Risk score for device clusters.}
+    \centering
+    % \begin{scriptsize}
+    \resizebox{0.95\linewidth}{!}{
+        % \begin{tabular}{p{1cm}|p{6.8cm}}
+        \begin{tabular}{l|ll|ll|ll}
+            \hline
+            \multirow{2}{*}{\textbf{Cluster}} & \multicolumn{2}{c|}{\textbf{Safety}} & \multicolumn{2}{c|}{\textbf{Privacy}} & \multicolumn{2}{c}{\textbf{Convenience}}                          \\ \cline{2-7} & On & Off & On & Off & On & Off \\ \hline
+            \hline
+            Activity                          & Low                                  & Low                                   & Medium                                   & Low  & Low    & Low    \\ \hline
+            Alarm                             & Low                                  & High                                  & Low                                      & Low  & Low    & Low    \\ \hline
+            Appliance                         & Low                                  & Low                                   & Medium                                   & Low  & Low    & Medium \\ \hline
+            Battery                           & Low                                  & Low                                   & Low                                      & Low  & Low    & Medium    \\ \hline
+            Car                               & Low                                  & Low                                   & High                                     & Low  & Low    & Low    \\ \hline
+            Door                              & Low                                  & High                                  & High                                     & Low  & Low    & Low    \\ \hline
+            Fire                              & High                                 & Low                                   & Medium                                   & Low  & Low    & Medium \\ \hline
+            Fitness                           & Low                                  & Low                                   & High                                     & Low  & Low    & Low    \\ \hline
+            Gas                               & High                                 & Low                                   & Low                                      & Low  & Low    & High   \\ \hline
+            Health                            & Low                                  & Low                                   & High                                     & Low  & Low    & Low    \\ \hline
+            Location                          & Low                                  & Low                                   & High                                     & Low  & Low    & Low    \\ \hline
+            Lock                              & High                                 & Low                                   & Low                                      & High & Low    & Low    \\ \hline
+            Monitoring                        & Low                                  & High                                  & High                                     & Low  & Low    & Low    \\ \hline
+            Music                             & Low                                  & Low                                   & Medium                                   & Low  & Low    & Low    \\ \hline
+            Power                             & Low                                  & Low                                   & Low                                      & Low  & Low    & High   \\ \hline
+            Presence                          & Low                                  & Low                                   & Low                                      & High & Low    & Low    \\ \hline
+            Smoke                             & Low                                  & High                                  & Low                                      & Low  & Low    & Low    \\ \hline
+            Water                             & High                                 & Low                                   & Low                                      & Low  & Low    & High \\ \hline
+        \end{tabular}
+    }
+    % \end{scriptsize}
+
+    \label{tbl:risk_cluster}
+    % \vspace{-10mm}
+\end{table}
+
+\subsection{Flow Functions}%
+\label{apdx:flow_functions}
+
+We build on the flow functions of different channels described in~\cite{ozmen2022discovering} and extend them by introducing a flow function for the \textit{Power} channel. We also adopt the device sensitivity values and detection thresholds reported in~\cite{ozmen2022discovering}. The power flow function aggregates the instantaneous power consumption of all devices: $$P(t) = \sum_{i=1}^{N} P_i(t)$$ 
+\noindent where $P_i(t)$ is the instantaneous power consumption of device $i$, and $N$ is the total number of devices. A power conflict is detected when the aggregated power exceeds a predefined threshold $P_{\text{th}}$: $ P(t) > P_{\text{th}}$.
+
+% \noindent {\bf Temperature.} Appliances such as ovens and fireplaces are modeled using the heat diffusion equation from a point source, with boundary conditions $T(e,0) = T_0$ and $T(0,0) = T_s$.
+%
+% $$\frac{\partial T}{\partial t} = \alpha \frac{\partial^2 T}{\partial x^2}$$,
+%
+% In contrast, HVAC systems (e.g., heaters and air conditioners) influence temperature through convection with initial condition $T(0) = T_0$.
+%
+% $$\frac{dT}{dt} = T_\Delta \cdot q$$
+%
+% Here, $\alpha$ is the thermal diffusivity constant ($m^2/s$), $T_0$ is the initial temperature ($^\circ K$), $T_s$ is the source temperature ($^\circ K$), $x$ is the distance from the source ($m$), $e$ is the maximum distance from the source ($m$), $T_\Delta$ represents the impact of the HVAC system ($^\circ K/s$, positive for heating and negative for cooling), and $q$ denotes the operation status (on or off).
+%
+% \noindent {\bf Humidity.} Relative humidity is defined as the ratio of the actual water vapor in the air to the maximum amount of water vapor the air can hold. Here, $w$ denotes the existing water vapor in the air, and $w_s$ denotes the saturation capacity of water vapor, given by $w_s = 2.6055 \times e^{0.0262 \times T}$, where $T$ is the environmental temperature in $^\circ$F.
+%
+% $$RH\% = \frac{w}{w_s} \times 100$$
+
+% \begin{gather*}
+%     \frac{\partial T}{\partial t} = \alpha \frac{\partial^2 T}{\partial x^2} \\
+%     T(e, 0) = T_0 \\
+%     T(0, 0) = T_s
+% \end{gather*}
+%
+% \begin{gather*}
+%     \frac{dT}{dt} = T_\Delta \cdot q\\
+%     T(0) = T_0
+% \end{gather*}
+%
+% \begin{gather*}
+%     RH\% = \frac{w}{w_s} \times 100
+% \end{gather*}
+%
+% \begin{gather*}
+%     w_s = 2.6055 \times e^{0.0262 \times T}
+% \end{gather*}
+%
+% \begin{gather*}
+%     I_x = \frac{I_s}{4 \pi x^2}
+% \end{gather*}
+%
+%
+% \begin{gather*}
+%     SP_2 = SP_1 + 20 \cdot \log_{10}\left(\frac{x_1}{x_2}\right)
+% \end{gather*}
+\oldc
+
+
+\subsection{\toolname{} GUI}
+\label{apdx:gui}
+
+Figure~\ref{fig:gui} illustrates the user-friendly graphical interface of \toolname{}, designed to support intuitive interaction and analysis. Panel (a), the app selector, allows users to choose specific IoT apps for evaluation. Panel (b) supports configuration of the room layout, including device positions, device types, and relevant environmental parameters. Panel (c) provides the interface for defining behavioral properties to prevent unwanted actions. Finally, panel (d) displays the threat detection results, offering a clear summary of identified risks and potential vulnerabilities.
+
+\begin{figure}
+    \centering
+    \captionsetup{font=footnotesize}
+    \caption{The GUI of \toolname{}: (a) App selector; (b) Device layout within the room; (c) Behavior properties input; (d) Threat detection results.}
+    \begin{subfigure}[t]{\linewidth}
+        \centering
+        \subcaption{}
+        \includegraphics[width=1\linewidth]{pic/selector.png}
+    \end{subfigure}
+    \vfill
+    \begin{subfigure}[t]{\linewidth}
+        \centering
+        \subcaption{}
+        \includegraphics[width=1\linewidth]{pic/layout.png}
+    \end{subfigure}
+    \vfill
+    \begin{subfigure}[t]{\linewidth}
+        \centering
+        \subcaption{}
+        \includegraphics[width=1\linewidth]{pic/property.png}
+    \end{subfigure}
+    \vfill
+    \begin{subfigure}[t]{\linewidth}
+        \centering
+        \subcaption{}
+        \includegraphics[width=1\linewidth]{pic/result.png}
+    \end{subfigure}
+    \label{fig:gui}
+\end{figure}
+
+
+\section{Detection Performance}
+%\subsection{Comparison with Existing Work}%
+\label{apdx:paper_hist}
+
+We compared \toolname{} against prior studies on rule conflict detection published over the past ten years. Table~\ref{tbl:paper_hist} summarizes the types of conflicts identified in each study, offering a comprehensive overview of existing approaches in this domain.
+
+Table~\ref{tbl:comp-all} and Table~\ref{tbl:comp-homeguard} provide detailed experimental results that support the observations reported in Table~\ref{tbl:eval-acc}. We evaluated \toolname{} over two datasets: the first, previously used in IoTSan~\cite{nguyen2018iotsan}, Soteria~\cite{celik2018soteria}, IoTCom~\cite{alhanahnah2020scalable}, TAPInspector~\cite{yu2022tapinspector}, and TAPFixer~\cite{yu2024tapfixer}, and the second, adopted by HomeGuard~\cite{chi2020cross}. The detected rule conflicts are summarized in Table~\ref{tbl:comp-all} and Table~\ref{tbl:comp-homeguard}, respectively. 
+
+In both tables, conflicts with the subscript \textit{C} denote \textit{conditional} conflicts, while those with the subscript \textit{D} denote \textit{deterministic} conflicts. All possible conflicts are listed in the table. Conflicts shown in \textbf{bold} are detected exclusively by our approach. Conflicts that are \underline{underlined} were detected by both prior work and our approach but are not considered conflicts under the current risk level. Conflicts in \textit{italics} are detected only by our approach but are likewise not considered conflicts under the current risk level.
+
+%Table~\ref{tbl:comp-homeguard} reports results on the dataset used by HomeGuard~\cite{chi2020cross}. To provide a complete record, the tables include detailed descriptions of each app group together with the full set of results produced by our tool.
+
+\begin{table*}[h]
+    \captionsetup{font=footnotesize}
+    \caption{Rule conflicts identified by existing detection approaches.}
+    \centering
+    % \begin{scriptsize}
+    % \setlength{\tabcolsep}{1.1em}
+    \resizebox{0.95\linewidth}{!}{
+        \begin{tabular}{l|l|llllllllll}
+            % \begin{tabular}{p{2.3cm}|p{0.34cm}|p{1.0cm}p{1.15cm}p{1.2cm}p{0.80cm}p{0.80cm}p{0.80cm}p{0.80cm}p{0.80cm}p{0.60cm}p{0.80cm}}
+            \hline
+            \multirow{3}{*}{\textbf{Papers}}               & \multirow{3}{*}{\textbf{Year}} & \multicolumn{10}{c}{\textbf{Rule Conflicts }}                                                                                                                      \\ \cline{3-12} &  & \textbf{\makecell[l]{Duplication \\Action}} & \textbf{\makecell[l]{Contradictory \\Action}} & \textbf{\makecell[l]{Accumulation \\Impact}} & \textbf{\makecell[l]{Reduction \\Impact}} & \textbf{\makecell[l]{Force \\Action}} & \textbf{\makecell[l]{Block \\Action}} & \textbf{\makecell[l]{Disorder \\Action}} & \textbf{\makecell[l]{Chain \\Enable}} & \textbf{\makecell[l]{Chain \\Loop}} & \textbf{\makecell[l]{Chain \\Disable}} \\ \hline
+            \hline
+            UTEA~\cite{sun2014conflict}                    & 2014                           & \fullcirc                                     & \halfcirc  & \emptycirc & \fullcirc  & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \halfcirc  & \emptycirc \\ \hline
+            CityGuard~\cite{ma2017cityguard}               & 2017                           & \emptycirc                                    & \fullcirc  & \fullcirc  & \fullcirc  & \emptycirc & \emptycirc & \fullcirc  & \emptycirc & \emptycirc & \emptycirc \\ \hline
+            Soteria~\cite{celik2018soteria}                & 2018                           & \fullcirc                                     & \halfcirc  & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc \\ \hline
+            IoTGuard~\cite{celik2019iotguard}              & 2019                           & \fullcirc                                     & \halfcirc  & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \halfcirc  & \emptycirc \\ \hline
+            iRuler~\cite{wang2019charting}                 & 2019                           & \fullcirc                                     & \halfcirc  & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \halfcirc  & \halfcirc  \\ \hline
+            Brackenbury et al.~\cite{brackenbury2019users} & 2019                           & \fullcirc                                     & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \fullcirc  & \emptycirc & \fullcirc  & \emptycirc \\ \hline
+            EUDebug~\cite{corno2019empowering}             & 2019                           & \fullcirc                                     & \halfcirc  & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \halfcirc  & \emptycirc \\ \hline
+            IoTC${}^2$~\cite{al2019iotc}                   & 2019                           & \fullcirc                                     & \fullcirc  & \fullcirc  & \fullcirc  & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc \\ \hline
+            HomeGuard~\cite{chi2020cross}                  & 2020                           & \fullcirc                                     & \halfcirc  & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \halfcirc  & \halfcirc  & \halfcirc  \\ \hline
+            IoTCom~\cite{alhanahnah2020scalable}           & 2020                           & \fullcirc                                     & \fullcirc  & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \fullcirc  & \halfcirc  & \fullcirc  \\ \hline
+            Ibrhim et al.~\cite{ibrhim2020formal}          & 2020                           & \fullcirc                                     & \halfcirc  & \emptycirc & \fullcirc  & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \halfcirc  & \emptycirc \\ \hline
+            Mekuria et al.~\cite{mekuria2020consistency}   & 2020                           & \fullcirc                                     & \fullcirc  & \emptycirc & \fullcirc  & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \halfcirc  & \emptycirc \\ \hline
+            Huang et al.~\cite{huang2021conflict}          & 2021                           & \emptycirc                                    & \halfcirc  & \fullcirc  & \fullcirc  & \emptycirc & \emptycirc & \emptycirc & \halfcirc  & \emptycirc & \emptycirc \\ \hline
+            TAPInspector~\cite{yu2022tapinspector}         & 2022                           & \emptycirc                                    & \halfcirc  & \emptycirc & \fullcirc  & \emptycirc & \fullcirc  & \fullcirc  & \halfcirc  & \emptycirc & \halfcirc  \\ \hline
+            Chi et al.~\cite{chi2022delay}                 & 2022                           & \emptycirc                                    & \halfcirc  & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \fullcirc  & \fullcirc  & \halfcirc  & \halfcirc  \\ \hline
+            IoTMediator~\cite{chi2023detecting}            & 2023                           & \emptycirc                                    & \halfcirc  & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \emptycirc & \fullcirc  & \halfcirc  & \halfcirc  \\ \hline
+            TAPFixer~\cite{yu2024tapfixer}                 & 2024                           & \emptycirc                                    & \halfcirc  & \emptycirc & \emptycirc & \emptycirc & \fullcirc  & \fullcirc  & \halfcirc  & \emptycirc & \halfcirc  \\ \hline
+            CCDF-TAP~\cite{xing2024ccdf}                   & 2024                           & \fullcirc                                     & \emptycirc & \emptycirc & \fullcirc  & \emptycirc & \emptycirc & \emptycirc & \halfcirc  & \halfcirc  & \emptycirc \\ \hline
+            Han et al.~\cite{han2024rule}                  & 2024                           & \fullcirc                                     & \halfcirc  & \emptycirc & \fullcirc  & \emptycirc & \emptycirc & \emptycirc & \halfcirc  & \emptycirc & \emptycirc \\ \hline
+            PSA~\cite{kashaf2022protecting}                & 2024                           & \emptycirc                                    & \fullcirc  & \emptycirc & \fullcirc  & \emptycirc & \fullcirc  & \fullcirc  & \emptycirc & \emptycirc & \emptycirc \\ \hline
+            CP-IoT~\cite{lin2024cp}                                   & 2024                           & \fullcirc                                     & \fullcirc  & \emptycirc  & \emptycirc  & \emptycirc  & \emptycirc  & \emptycirc  & \fullcirc  & \fullcirc  & \emptycirc  \\ \hline
+            \toolname{}                                    & 2025                           & \fullcirc                                     & \fullcirc  & \fullcirc  & \fullcirc  & \fullcirc  & \fullcirc  & \fullcirc  & \fullcirc  & \fullcirc  & \fullcirc  \\ \hline
+        \end{tabular}
+    }
+    % \end{scriptsize}
+    % \captionsetup{font=footnotesize}
+    \flushleft
+    {\;\;Note: $\fullcirc$: included, $\halfcirc$: partially included, $\emptycirc$: not included.}
+    \label{tbl:paper_hist}
+\end{table*}
+
+%\subsection{Experimental Results in Detail}%
+%\label{apdx:apps}
+
+
+
+\begin{table*}[h]
+    \captionsetup{font=footnotesize}
+    \caption{App groups and rule conflicts in Table~\ref{tbl:eval-acc}.}
+    \centering
+    \resizebox{0.95\linewidth}{!}{
+        \begin{tabular}{l|l|l|l}
+            % \begin{scriptsize}
+            % \begin{tabular}{p{0.5cm}|p{1.25cm}|p{12.25cm}|p{2.5cm}}
+            \hline
+            \textbf{Group} & \textbf{App Names}    & \textbf{Rule and Configuration} & \textbf{Rule Conflicts} \\ \hline
+            \hline
+            \textbf{\#1}   & \makecell[l]{G1\_App1                                                             \\G1\_App2} & \makecell[l]{If the presence sensor detects presence, turn on the light; otherwise, turn off the light.\\When motion is detected, turn on the light, then turn it off after a delay.} & C.1$_C$, C.2$_C$\\ \hline
+            \textbf{\#2}   & \makecell[l]{G2\_App1                                                             \\G2\_App2} & \makecell[l]{When the door is locked, set the mode to ``Home''.\\When switching to ``Home'' mode, turn off the appliance.} & \underline{C.8$_C$}\\ \hline
+            \textbf{\#3}   & \makecell[l]{G3\_App1                                                             \\G3\_App2\\G3\_App3} & \makecell[l]{If smoke is detected, turns on the light.\\ When the light is turned on, set the mode to ``Home''.\\When the mode changes to ``Home'', lock the door.} & C.8$_C$\\ \hline
+            \textbf{\#4}   & \makecell[l]{G4\_App1                                                             \\G4\_App2\\G4\_App3} & \makecell[l]{When the user is not present, change the location mode to ``Home''.\\When set to ``Home'' mode, turn on the oven.\\When smoke is detected, open the door.} & \textbf{C.4$_C$}, C.8$_C$\\ \hline
+            \textbf{\#5}   & \makecell[l]{G5\_App1                                                             \\G5\_App2} & \makecell[l]{When motion is detected, turn on the light.\\When illuminance exceeds a certain threshold, turn off all lights.} & \textbf{C.2$_C$}, \underline{C.8$_D$}\\ \hline
+            \textbf{\#6}   & \makecell[l]{G6\_App1                                                             \\G6\_App2} & \makecell[l]{When the illuminance exceeds a certain level, turn off all lights.\\If the light is off, turn it on.} & \textbf{C.2$_C$}, \underline{C.8$_C$}, \textbf{C.8$_D$}, \textbf{C.9$_C$}\\ \hline
+            % \textbf{\#7}   & \makecell[l]{G7\_App1                                                             \\G7\_App2\\G7\_App3} & \makecell[l]{When motion is detected, turn on the light.\\When temperature>30$^\circ$C, turn off the heater; if temperature<20$^\circ$C and illuminance>20lx, turn on the heater.\\If the power rises above the threshold, turn off the smart plug.} & \textbf{C.6$_C$}, \textcolor{blue}{\textbf{C.7$_C$}}, \textbf{C.8$_C$}, \textcolor{blue}{\textbf{C.9$_C$}}\\ \hline
+            \textbf{\#7}   & \makecell[l]{G7\_App1                                                             \\G7\_App2} & \makecell[l]{When temperature rises above 30$^\circ$C, turn off the heater; when temperature drops below 20$^\circ$C, turn on the heater.\\If the power rises above the threshold, turn off the smart plug.} & C.6$_C$, \textbf{C.7$_C$}, C.8$_D$, \textbf{C.9$_D$}, C.10$_C$\\ \hline
+            \textbf{\#8}   & \makecell[l]{G8\_App1                                                             \\G8\_App2} & \makecell[l]{If the user is present, turn on the heater; if the window is closed, turn off the heater.\\If the temperature rises above 28$^\circ$C, open the window; if it drops below 15$^\circ$C, close the window.} & \textbf{C.3$_D$}, \textbf{C.4$_C$}, \textbf{C.8$_D$}, \textbf{C.9$_D$}, C.10$_D$\\ \hline
+        \end{tabular}
+        % \end{scriptsize}
+    }
+
+    % \flushleft
+    % {Note: Conflicts with the subscript \textit{C} denote \textit{conditional} conflicts, while those with the subscript \textit{D} denote \textit{deterministic} conflicts. All possible conflicts are listed in the table. Conflicts shown in \textbf{bold} are detected exclusively by our approach. Conflicts that are \underline{underlined} were detected by both prior work and our approach but are not considered conflicts under the current risk level. Conflicts in \textit{italics} are detected only by our approach but are likewise not considered conflicts under the current risk level.}
+    \label{tbl:comp-all}
+\end{table*}
+
+\begin{table*}[h]
+    \captionsetup{font=footnotesize}
+    \caption{App groups and rule conflicts in Table~\ref{tbl:eval-homeguard}.}
+    \centering
+    \resizebox{0.95\linewidth}{!}{
+        \begin{tabular}{l|l|l|l}
+            % \begin{scriptsize}
+            % \begin{tabular}{p{0.5cm}|p{2.2cm}|p{10.8cm}|p{3.0cm}}
+            \hline
+            \textbf{Group} & \textbf{App Names}              & \textbf{Rule and Configuration}                                                                   & \textbf{Rule Conflicts} \\ \hline
+            \hline
+            \textbf{\#1}   & \makecell[l]{CurlingIron                                                                                                                                      \\ VirtualThermostat} & \makecell[l]{When motion detected, turn on fan for 30 minutes.\\When motion detected, if temperature is lower than 72$^\circ$F, turn off fan.} & C.2$_D$, \textbf{C.8$_D$}\\ \hline
+            \textbf{\#2}   & \makecell[l]{NFCTagToggle                                                                                                                                     \\ LockItWhenILeave} & \makecell[l]{When the user touches on mobile app, toggle switch and toggle door lock.\\When presence sensor becomes ``not present'', lock door.} & \textbf{C.1$_C$}, C.2$_C$\\ \hline
+            \textbf{\#3}   & \makecell[l]{CurlingIron                                                                                                                                      \\SwitchChangesMode\\MakeItSo} & \makecell[l]{When motion detected, turn on oven.\\When oven is turned on, set home to ``party'' mode.\\When changed to ``party'' mode, unlock door and turn on heater.} & \textbf{C.3$_C$}, \underline{C.8$_C$}\\ \hline
+            \textbf{\#4}   & \makecell[l]{It'sTooHot                                                                                                                                       \\ EnergySaver} & \makecell[l]{When temperature exceeds 80$^\circ$F, turn on fan.\\When power usage exceeds 3000W, turn off fan.} &C.2$_C$, C.8$_D$, \textbf{C.9$_D$}\\ \hline
+            \textbf{\#5}   & \makecell[l]{SmartHumidifier                                                                                                                                  \\ HumidityAlert} & \makecell[l]{When humidity is below 30\%, turn on humidifier; when humidity exceeds 50\%, turn off humidifier.\\When humidity exceeds 50\%, turn on vent; when humidity is below 30\%, turn off vent.} & \textbf{C.3$_D$}, \underline{C.8$_D$}, C.9$_D$, \textit{C.10$_D$}\\ \hline
+            \textbf{\#6}   & LightUptheNight                 & When illuminance exceeds 50 lx, turn off light; when illuminance gets below 30 lx, turn on light. & C.9$_D$                 \\ \hline
+            \textbf{\#7}   & \makecell[l]{BrightenDarkPlaces                                                                                                                               \\ LetThereBeDark} & \makecell[l]{When door is opened, if illuminance is below 10 lx, turn on light.\\When door is opened, turn off lights; when door is closed, restore the state of lights.} & \textbf{C.1$_D$}, \textbf{C.2$_D$}, \underline{C.8$_D$}, \textit{C.10$_C$}\\ \hline
+            \textbf{\#8}   & \makecell[l]{ForgivingSecurity                                                                                                                                \\ ScheduledModeChange} & \makecell[l]{When motion sensor becomes ``active'', if the home is in ``Away'' mode, siren alarm.\\Set home to ``Away'' mode at 10 am and set home to ``Night'' mode at 6pm.} & \underline{C.8$_C$}, \underline{C.10$_C$}\\ \hline
+            \textbf{\#9}   & \makecell[l]{ForgivingSecurity                                                                                                                                \\ RiseAndShine} & \makecell[l]{When motion sensor becomes ``active'', if home is in ``Work'' mode, turn on light after 1 second.\\When motion sensor becomes ``active'', set home to ``At-Home'' mode (``Work'' mode).} & \underline{C.10$_D$} (\underline{C.8$_D$})\\ \hline
+            \textbf{\#10}  & \makecell[l]{GoodNight                                                                                                                                        \\OnceADay\\MakeItSo} & \makecell[l]{When motion detected, if fan is off, set home to ``sleep'' mode.\\Turn on fan at 11 pm and turn off fan at 12 am.\\When changed to ``sleep'' mode, lock door.} & \textit{C.8$_C$}, \underline{C.10$_C$}\\ \hline
+        \end{tabular}
+        % \end{scriptsize}
+    }
+    \flushleft
+    %{Note: Conflicts with the subscript \textit{C} denote \textit{conditional} conflicts, while those with the subscript \textit{D} denote \textit{deterministic} conflicts. All possible conflicts are listed in the table. Conflicts shown in \textbf{bold} are detected exclusively by our approach. Conflicts that are \underline{underlined} were detected by both prior work and our approach but are not considered conflicts under the current risk level. Conflicts in \textit{italics} are detected only by our approach but are likewise not considered conflicts under the current risk level.}
+    \label{tbl:comp-homeguard}
+\end{table*}
+

@@ -1,0 +1,158 @@
+\section{Background and The Problem }
+\label{sec-problem}
+
+\subsection{Background}
+
+\noindent \textbf{IoT Platforms and Apps.} SmartThings, IFTTT, and OpenHAB are three prominent home automation platforms, each using a trigger-condition-action paradigm for managing IoT devices. SmartThings uses Groovy-based SmartApps, which rely on subscription or scheduling functions and capabilities (comprising commands and attributes). IFTTT applets and OpenHAB rules follow an if-this-then-that structure: IFTTT provides triggers, actions, and device endpoints in JSON, while OpenHAB adopts a Java-like DSL with things, items, and channels. Because they share a similar structure, apps from these platforms can be converted into a unified format, enabling rule extraction and interaction analysis.
+
+% SmartThings, IFTTT, and OpenHAB are widely used platforms in smart home environments, each offering distinct methods for managing IoT devices through trigger-condition-action paradigms. SmartThings uses Groovy to develop SmartApps, which rely on subscription or scheduling functions for event-driven interactions. These SmartApps utilize capabilities, which consist of commands for controlling or actuating devices and attributes to represent device states. Both IFTTT applets and OpenHAB rules follow an if-this-then-that structure. IFTTT uses a plain JSON format and provides trigger and action endpoints, along with descriptions and service types to indicate the associated devices and their corresponding states. OpenHAB adopts a Java-compatible domain-specific language and defines things, items, and channels to represent physical entities (e.g., devices, web services) and their interactions. Due to their shared use of trigger-condition-action paradigms, IoT apps from these different platforms can be converted and normalized into a unified format, allowing the extraction of rules and the derivation of potential cross-app interactions.
+
+\noindent \textbf{App Interactions.} As deployments scale, different apps increasingly affect other by sharing devices, physical channels, or data. One app may enable or disable events in another, or they may execute actions that conflict. These interactions can be intentional, such as chaining actions across multiple apps for advanced automation, or unintentional, potentially leading to conflicts or raising security and privacy concerns.
+
+
+% IoT apps define how devices sense, process, and act upon data. These apps typically rely on predefined rules consisting of triggers (e.g., temperature $> 80^\circ$F) and actions (e.g., turn on the cooler) to automate tasks. As IoT deployments grow in scale, interactions between apps have become increasingly complex. Apps that share devices or physical channels often involve overlapping triggers or execute actions that conflict with one another. For example, one app may turn on a heater, while another simultaneously turns on a cooler, leading to action conflicts. Similarly, an action initiated by one app can activate or suppress the trigger of another, causing cascading, unintended effects. These complex interactions and conflicts can undermine the intended functionality and reliability of IoT systems.
+
+\noindent \textbf{IoT Properties.}  In IoT systems, properties specify expected behavior to ensure correctness by avoiding undesirable states and achieving desired outcomes. We group them into two types: \textit{rule properties}, which prevent rule conflicts (e.g., turning a heater on and off simultaneously), and \textit{behavior properties}, which encode user-defined requirements (e.g., auto-locking a door when away). Violations may compromise safety, security, reliability, or overall system performance.
+% In IoT systems, properties define the expected behavior of the system, ensuring it functions correctly by preventing undesirable states and guaranteeing that desired states are eventually reached. We classify these properties into two categories: \textit{rule properties} and \textit{behavior properties}. \textit{Rule properties} identify conflicts between rules that should never occur. For example, a rule property would prevent the heater from being turned on and off simultaneously. \textit{Behavior properties} reflect specific requirements set by the user to accommodate particular use cases or preferences. For instance, a behavior property might ensure that the door automatically locks when the user is not at home. Violations of these properties can lead to serious issues affecting safety, security, reliability, and overall system functionality.
+
+\subsection{The Problem and Our Motivation}
+
+Over the years, a variety of terminologies and inconsistent definitions have been used to describe rule conflicts, leading to a fragmented understanding of the problem. To address this, we reviewed the literature on conflict detection published in the past ten years and made several key observations that highlight the ad hoc nature of prior approaches to detect IoT interaction conflicts. Building on these insights, we define 10 fundamental types of rule conflicts, as shown in Table~\ref{tbl:rule_conflict}, and reconcile the diverse terminologies used in earlier studies by mapping them to our definitions (see Table~\ref{tbl:work} and Table~\ref{tbl:paper_hist}).
+% to our definitions, as shown in Table~\ref{tbl:paper_hist} and % Appendix~\ref{apdx:work}.
+
+% We note that prior work offers no systematic framework for identifying rule conflicts. Instead, researchers have relied on ad hoc definitions of rule component relationships and have focused narrowly on specific scenarios without considering all possible interactions. By defining only a few types of interaction, these methods fail to account for many underlying event relations and interferences. Because they never break events down to their atomic level, their analyses start at a high level of abstraction and miss critical interactions. This creates gaps in the analysis and leaves their conflict detection methods inherently incomplete.
+
+\noindent \textbf{\em Observation 1:} Prior work on IoT rule conflict detection lacks a systematic framework for identifying conflicts. Instead, they often rely on ad hoc, scenario-specific definitions that cover only a narrow subset of possible interactions. By defining just a limited set of conflict types, these approaches fail to capture many underlying event relationships and interference patterns. Furthermore, because they do not decompose events into atomic components, their analyses operate at a high level of abstraction and overlook subtle but critical rule interactions. As a result, most of existing conflict detection methods are inherently incomplete. For example, Alhanahnah et al.\cite{alhanahnah2020scalable} defined an {\em Action-Action conflict} as two rules triggered by the same event but executing different actions, while Corno et al.\cite{corno2019empowering} described {\em inconsistencies} as rules activated at (nearly) the same time attempting contradictory actions. Meanwhile, Ma et al.\cite{ma2017cityguard} introduced a {\em numeric device conflict} for scenarios where two actions impose different numeric settings on the same device that cannot be satisfied together. Similarly, Wang et al.~\cite{wang2019charting} defined {\em action revert} and {\em action conflict} as cases of two actions with opposing effects executed in deterministic and nondeterministic order, respectively. Chi et al.\cite{chi2023detecting} further refined the taxonomy with categories like {\em race condition} (the same trigger leads to actions that cancel each other out), {\em potential race condition} (two opposite actions occur regardless of a specific trigger), and {\em action revert} (a chain of two rules where the second rule's action undoes the first).
+% For example,~\cite{alhanahnah2020scalable} define \textit{Action-Action Conflict} as a case in which two rules are triggered by the same event but execute different actions. \textit{Inconsistencies}, as described in~\cite{corno2019empowering}, occur when rules activated at (nearly) the same time attempt to perform contradictory actions. A \textit{Numeric Device Conflict}~\cite{ma2017cityguard} arises when actions involve different numeric parameters that cannot be satisfied simultaneously. In~\cite{chi2023detecting}, \textit{Race Condition} refers to scenarios where the same trigger leads to actions that negate each other, while \textit{Potential Race Condition} describes situations in which actions are opposite without considering the specific trigger, and \textit{Action Revert} is a chain of two rules in which the action of the second negates the first. Similarly,~\cite{wang2019charting} define \textit{Action Revert} and \textit{Action Conflict} as instances where two actions have opposing effects, occurring in deterministic and nondeterministic order, respectively.
+
+Despite differences in terminology and emphasis (e.g., whether rules share the same trigger, how closely timed the actions are, or whether mutual exclusivity is considered), all these definitions converge on the same core issue: two rules issuing contradictory actions. In other words, irrespective of whether the triggers are identical or not, a conflict arises whenever rules attempt to carry out contradictory actions simultaneously. By focusing only on high-level trigger-action relations via ad hoc categories, prior work overlooks fundamental event relations, such as logical dependencies between conditions and temporal constraints on rule execution, resulting in incomplete or inconsistent conflict detection.
+% Although these definitions differ in whether they consider the occurrence of triggers, the timing of action execution, or the mutual exclusivity of actions, they all essentially describe the same type of conflict: contradictory actions. Regardless of whether the triggers are identical or distinct, a conflict arises when contradictory actions are executed simultaneously. By relying on ad hoc definitions that focus only on high-level relationships between actions or triggers, these definitions overlook fundamental event relationships, such as logical dependencies and temporal constraints, making their conflict detection neither comprehensive nor consistent.
+
+
+\noindent \textbf{\em Observation 2:}
+Many IoT conflict-detection studies create seemingly new conflict categories by merging basic conflict types. This may obscure the analysis rather than clarifying it. These composite categories do not represent genuinely new conflict types, but rather combine patterns that could be captured by simpler definitions. This may lead to inconsistent and fragmented detection. For example, \cite{yu2022tapinspector} introduced a conflict type called {\em tardy-channel-based rule blocking} using a scenario with three rules: (i) if the temperature falls below $10^\circ$C, turn on the heater; (ii) if the temperature exceeds $20^\circ$C, open the window; and (iii) if the temperature exceeds $26^\circ$C, turn off the heater. The interplay of these rules inherently yields multiple basic conflicts: rule 1 and rule 3 form a {\em chain loop}, i.e., the heater repeatedly turns on and off as the temperature oscillates; rule 1 and rule 2 create a {\em reduction impact conflict}, i.e., the open window counteracts the heater's effect; and rule 2 and rule 3 produce a {\em chain disable}, i.e., the open window prevents the temperature from rising enough to trigger the heater-off rule. The same study also defines categories such as condition dynamic blocking, scheduled condition blocking, and device disables, which are essentially variations of the chain disable pattern. All of these ostensibly new conflict types are composed of fundamental patterns rather than representing any genuinely novel category.
+
+%Several works invent seemingly new conflict categories by merging different basic conflict types, which obscures rather than clarifies their analysis. These merged categories do not represent genuinely new conflict types, but rather combine patterns that can already be captured by simpler definitions, leading to inconsistent and fragmented detection. For example, ~\cite{yu2022tapinspector} defines a \textit{Tardy-channel-based rule blocking} conflict, illustrated using three rules: $r_1$ (``If the temperature drops below $10^\circ$C, turn the heater on"), $r_2$ (``If the temperature exceeds $20^\circ$C, open the window"), and $r_3$ (``If the temperature exceeds $26^\circ$C, turn the heater off"). However, these rules inherently conflict. When $r_1$ turns the heater on and the temperature subsequently rises above $26^\circ$C, $r_3$ turns the heater off, which eventually causes the temperature to drop and re-activates $r_1$, forming a \textit{Chain Loop}. Meanwhile, $r_1$ and $r_2$ create a \textit{Reduction Impact} conflict, $r_2$ and $r_3$ create a \textit{Chain Disable} conflict, because opening the window diminishes the heating effect and prevents the temperature from increasing. They also define \textit{Condition Dynamic Blocking}, \textit{Scheduled Condition Blocking}, and \textit{Device Disables}, which are variations involving the \textit{Chain Disable} conflict. All of these conflict types are composed of basic conflict patterns.
+
+
+\noindent \textbf{\em Observation 3:} Previous studies often overlook the context-dependent nature of rule conflicts. Many approaches rely on rigid, arbitrarily defined conflict categories without considering the actual effects of the actions. This ignores that a conflict arises only when a rule's action leads to an undesirable or incompatible outcome under specific conditions. For example, \cite{chi2020cross} introduced conflict types called {\em trigger-interference threats} and {\em condition-interference threats}, \cite{chi2023detecting} proposed {\em condition enabling} and {\em chained execution}, and \cite{alhanahnah2020scalable} defined {\em action trigger} and {\em action-condition match}. Despite differences in terminology, all these categories describe the same scenario: one rule's action serving as the trigger or condition for another. %a pattern we classify as Chain Enable.
+However, these works treat all such occurrences as conflicts, which overlooks the fact that users often intentionally chain rules to achieve specific goals. In such cases, rule chaining reflects purposeful design and should not be classified as a conflict.
+
+%All earlier studies overlook the fact that whether two rules conflict depends on the scenario and context in which they are applied. These methods fail to consider the nature of the action itself in determining whether a situation causes a conflict. Instead, they rely on arbitrary definitions and overlook the fact that a conflict arises only when a particular action produces an undesirable or incompatible outcome under specific conditions. For example, \textit{Trigger-Interference Threats} and \textit{Condition-Interference Threats} in~\cite{chi2020cross}, \textit{Condition Enabling} and \textit{Chained Execution} in~\cite{chi2023detecting}, \textit{Action Trigger} and \textit{Action-Condition Match} in~\cite{alhanahnah2020scalable} are all defined as one action enables another trigger or condition, a scenario we classify as \textit{Chain Enable}. However, these works treat all such occurrences as conflicts, overlooking the fact that users may deliberately chain rules in ways that are intentional and benign. In such cases, rule chaining reflects purposeful design and should not be classified as a conflict.
+
+Our observations indicate the absence of a systematic and comprehensive method for detecting conflicts and the need to resolve rule conflicts effectively. To tackle the challenges, we aim to answer three critical research questions: (1) \textit{How to systematically identify and categorize all rule conflicts?} Existing research remains incomplete and fails to capture all fundamental event relations that lead to conflicts. (2) \textit{How to measure the risk associated with actions and conflicts?} This requires a reliable method to assess action risks and rank conflicts. (3) \textit{How can we best reduce rule conflicts while preserving the overall functionality of the system?} This requires defining a suitable objective function to optimize the system and minimize its risk score.
+
+\subsection{Threat Model}
+
+We assume that users may install multiple IoT apps from a variety of platforms and correctly associate them with their home devices. However, users often lack a comprehensive understanding of how these apps interact and may fail to recognize potential conflicts. These violations can originate from two primary sources: unintentional design flaws (e.g., poor logic between apps) or deliberate malicious intent (e.g., insertion of harmful code by an adversary to push the IoT environment into an insecure or unsafe state). In this work, we do not distinguish between the origins of these conflicting rules; instead, our focus is on detecting and mitigating the resulting violations.
+
+
+% These definitions all revolve around contradictory actions but differ in contextual emphasis. Some focus on whether the triggering events are the same or different, others emphasize timing, and some examine the mutual exclusivity of the actions themselves. However, all of these can be seen as variations of the same general category of \textit{Contradictory Action}, with definitions that are often ad hoc. They primarily emphasize high-level action relationships while overlooking the temporal dependencies between actions—regardless of whether the triggers are the same or different, if two conflicting actions occur simultaneously, a conflict arises. Moreover, they fail to acknowledge that actions can be mutually exclusive in ways beyond direct opposition, as they do not consider the underlying logical relationships between events.
+
+% Action-Action Conflict\cite{alhanahnah2020scalable} Two rules Ri and Rj that are each triggered by the same event—either directly or through a chain of coordinating rules—each has an action with the same device and attribute but different values.
+% Inconsistencies\cite{corno2019empowering} occur when rules that are activated at (nearly) the same time try to execute contradictory actions,
+    % Numeric Device Conflict\cite{ma2017cityguard}:if these actions have opposite directions, but the same numeric parameters, it is an opposite device conflict; • if these actions have different numeric parameters and these parameters cannot be satisfied at the same time, it is a numeric device conflict;
+
+% Race Condition: same trigger, action negates, not time, Potential Race Condition: action negates, no time, no trigger, Action Revert: chain with action negates\cite{chi2023detecting},
+    % Action Conflict: same trigger, action negates\cite{chi2022delay},
+    % Function-Function Conflict\cite{huang2021conflict}, Function-function conflict: This type of conflict describes the situation that two rules try to invoke a shared IoT service in an inverse manner.
+    % Value Inconsistency Conflict, Non-Specified Conflict\cite{ibrhim2020formal},  The Value Inconsistency Conflict (VIC) occurs if there is at least one valid situation in which two rules are triggered and their actions update the state of a shared device in a contradicting way.
+    % Non-Specified Conflict (NSC) occurs if there is at least one valid situation in which two rules with different conditions are triggered at the same time and the effects of their actions on the system are not the same.
+    % Action Interference Threats\cite{chi2020cross}, Two rules may operate on the same actuator, but issue conflicting commands, R1 and R2 may be executed within a short period to perform conflict actions.
+    % . Action Conflict\cite{wang2019charting} In contrast to action reverting, which deterministically negates ab , action conlicts activate ab and a′  b in a nondeterministic ordering, potentially putting the deployment in an unstable or unknown state.
+    % Action Revert\cite{wang2019charting},An alternate mechanism for preventing an action from having its intended efect is to immediately reverse it.
+    %Attributes of Conflicting Values\cite{celik2019iotguard,celik2018soteria}, Same trigger, opposite action
+    % Race Condition of Events\cite{celik2019iotguard,celik2018soteria} different trigger opposite action.
+    % Contradictory Action\cite{brackenbury2019users}, Contradictory Action bugs were tested in scenarios controlling temperature in a house and generators in a power plant. Buggy rulesets caused one rule to eventually trigger a contradictory rule (e.g., heating the house eventually triggered a rule that cools the house by opening windows).
+    % Conflict Device Commands\cite{liang2016systematically}: conflicting device commands issued by multiple rules (e.g., turning room.fireplace on and off at the same time).
+
+    % We take \textit{Contradictary Action} as an
+    % example,~\cite{wang2019charting} has defined Action Conflict and
+    % Action Revert both means two actions with negate effect(e.g., lock,
+            % and unlock), the only difference is action revert is
+    % deterministically negate action simultaneously, and action conflict
+    % is negate action in a nondeterministic ordering. they only define
+    % the relations between the actions with negate effect in high level,
+    % ignore the temporal relation between actions.
+
+    % For example,
+    % setting the temperature to $70^\circ$F cannot coexist with setting it
+    % to $80^\circ$F, representing a \textit{Contradictary Action}
+    % conflict. However, most existing research fails to address such
+    % action mutex interference. A second example appears in HomeGuard
+    % \cite{chi2020cross}, where the work fail to recognize that two rules
+    % with disjoint triggers may still execute conflicting actions within a
+    % short period, leading to conflicts.
+
+
+    % Moreover, several works inflate the number of conflict categories by
+    % splitting essentially the same conflict into multiple types, which
+    % introduces unnecessary complexity and confusion. For example, Soteria
+    % ~\cite{celik2018soteria} identifies \textit{Attribute of Conflicting
+        % Values} as two rules with the same trigger produce opposing actions,
+        % and \textit{Race Condition of Events} as instances where different
+        % triggers lead to opposing actions. However, both cases are
+        % fundamentally caused by conflicting actions, regardless of the
+        % triggers. Other works invent new conflict categories by merging
+        % different basic conflict types, further obscuring their analysis.
+        % These categories do not represent genuinely new conflict types but
+        % are merely mixtures of patterns already covered by simpler
+        % definitions. As a result, conflict detection becomes inconsistent and
+        % fragmented. For example, TAPInspector~\cite{yu2022tapinspector}
+        % defines a \textit{Tardy-channel-based rule blocking} conflict that
+        % merges \textit{Contradictary Action}, \textit{Reduction Impact}, and
+        % \textit{Chain Enable} conflicts while entirely omitting the
+        % \textit{Chain Loop} conflict.
+        %
+        %
+        % For instance, \textit{Tardy-channel-based rule blocking} in
+        % TAPInspector~\cite{yu2022tapinspector} merges \textit{Contradictary
+            % Action}, \textit{Reduction Impact}, and \textit{Chain Enable}
+            % conflicts. In their example, three rules are provided: $r_1$ (``If
+                    % the temperature drops below $10^\circ$C, turn the heater on"),
+                    % $r_2$ (``If the temperature exceeds $20^\circ$C, open the window"),
+                    % and $r_3$ (``If the temperature exceeds $26^\circ$C, turn the
+                            % heater off"). However, these three rules inherently conflict. $r_1$
+                    % and $r_3$ form a \textit{Chain Loop} conflict: when $r_1$ turns the
+                    % heater on, the temperature may exceed $26^\circ$C, triggering $r_3$
+                    % to turn the heater off. After a while, the temperature may fall
+                    % below $10^\circ$C, and therefore turn the heater on again. This
+                    % creates a loop. Additionally, $r_1$ and $r_2$ form a
+                    % \textit{Reduction Impact} conflict, as opening the window reduces
+                    % the physical effect of turning the heater on.
+
+                    % \makecell[l]{Chain\\Disable} &Condition Disabling\cite{chi2023detecting}, Tardy-channel-based Rule Blocking, Condition Dynamic Blocking, Scheduled Condition Blocking, Device: condition blocking, disabling\cite{yu2022tapinspector}:possible settings: the platform (1) disables rules associated with offline devices;, Action-Condition No Match\cite{alhanahnah2020scalable}, Condition Interference Threats\cite{chi2020cross}1 turns a constraint in R2's condition to false,, Condition Block\cite{wang2019charting} a given condition is simply unsatisiable.
+
+
+
+                    % \noindent \textbf{Logical Fallacies.} Logical fallacies are
+                    % reasoning errors that compromise the validity of an argument.
+                    % Originating from philosophy and critical thinking, they arise when
+                    % an argument's structure or assumptions deviate from logical
+                    % principles. These fallacies are generally classified into two
+                    % categories: formal and informal. Formal fallacies occur due to
+                    % flaws in an argument's structure, where the conclusion does not
+                    % logically follow from the premises. In contrast, informal fallacies
+                    % stem from issues in content or context, often involving irrelevant,
+                    % ambiguous, or emotional reasoning. While logical fallacies are
+                    % traditionally used to identify flaws in human reasoning, their
+                    % utility extends beyond philosophy, they offer a systematic approach
+                    % to uncover inconsistencies, contradictions, and unintended
+                    % interactions. By modeling property violations as logical fallacies,
+                    % we can leverage their structured classifications to detect and
+                    % resolve property violations comprehensively.
+
+                    % \vspace{1mm}
+                    % \noindent \textbf{Model checking}
+                    % Model checking is a formal verification technique used to
+                    % systematically determine whether a system satisfies specific
+                    % properties. These properties are typically designed to ensure that
+                    % something bad never happens (i.e., safety properties) or that
+                    % something good eventually happens (i.e., liveness properties). TCA
+                    % rules can be modeled as a transition system using Kripke
+                    % structures, which consist of a finite number of states and
+                    % transitions, where state changes are triggers and actions within
+                    % the system. Safety and liveness properties are converted to
+                    % temporal logic formulas, which are subsequently transformed into
+                    % B\"uchi automata.
+

@@ -1,0 +1,208 @@
+\section{Evaluations}
+\label{sec-evaluation}
+
+We implemented a prototype of \toolname{} and evaluated its performance through conflict detection and resolution experiments. All experiments were conducted on a machine with an Intel i7-12700K processor and 64 GB of RAM, under a medium-risk-level configuration. For the case study, we assigned devices according to their descriptions, while in the other experiments, we identified all possible device connections and randomly selected one to simulate typical real-world deployments.
+
+
+\subsection{TestBed Setting}
+
+\noindent \textbf{Test Apps.} To compare \toolname{} with existing approaches, we used three distinct datasets. The first is the SmartHomeBench dataset from TAPInspector~\cite{yu2022tapinspector}, which consists of eight groups of smart home interactions: Groups 1-3 from Soteria~\cite{celik2018soteria}, Groups 4-6 from IoTCom~\cite{alhanahnah2020scalable}, and Groups 7-8 created by TAPInspector~\cite{yu2022tapinspector} and TAPFixer~\cite{yu2024tapfixer}. The second consists of app groups from HomeGuard~\cite{chi2020cross}. IoTCom and IoTSan support only a limited number of real-world apps. To ensure a fair comparison, we generated 100 SmartApps per experiment, each containing a single rule that could be successfully analyzed by all three tools. 
+
+\noindent \textbf{Real-World Apps.} To assess performance under realistic conditions, we used 2,101 SmartApps from the SmartAppZoo dataset~\cite{wang2023smartappzoo}, 2,788 IFTTT applets from~\cite{yu2021analysis}, and 2,086 OpenHAB rules sourced from third-party apps on GitHub, resulting in a total of 6,975 apps. Real-world IoT apps typically involve many devices and complex interactions, so this dataset tests \toolname{}'s ability to detect and resolve conflicts at scale.
+
+% For each app, we randomly assign potential devices following the method outlined by Wang et al.~\cite{wang2025privacyguard}. Simple sensors or actuators (such as a lock) are each bound to a single device, while multi-linking sensors and actuators (for instance, a switch that may control lights or a fan) can connect to multiple possible devices. In these cases, we list every feasible option and randomly select one device to associate with the sensor or actuator, reflecting typical real-world deployment scenarios.
+
+% \noindent \textbf{SmartHome Emulation.} We make use of a smart home
+% emulator known as Home I/O \cite{riera2016home}, which is real-time
+% simulation software designed for virtual houses. This emulator
+% effectively replicates changes in environmental factors such as
+% temperature and luminance, taking into account both time and
+% location. By eliminating the need for physical installation and
+% setup, it reduces both time and cost. It offers researchers greater
+% control and flexibility in conducting experiments, enabling the
+% simulation of various scenarios and environmental conditions.
+% Moreover, it can simulate an entire day in just 17 seconds,
+% ensuring consistency across experiments.
+
+\subsection{Accuracy Validation}
+\label{sec-eval-acc}
+
+We validated the accuracy of \toolname{} by conducting a direct comparison with two publicly available tools: IoTCom~\cite{alhanahnah2020scalable} and IoTSan~\cite{nguyen2018iotsan}. For a broader comparison with other existing works, we relied on their reported results. The overall detection accuracy results are summarized in Tables~\ref{tbl:eval-acc} and~\ref{tbl:eval-homeguard}. Tables~\ref{tbl:comp-all} and~\ref{tbl:comp-homeguard} present detailed app descriptions and the complete results identified by our tool.
+
+As an example, Table~\ref{tbl:eval-acc} presents two apps in Group~7. App~1 includes two rules: one to turn off the heater when the temperature exceeds 30$^\circ$C, and another to turn it on when the temperature falls below 20$^\circ$C. This setup creates a {\em Chain Loop} conflict: once the heater turns on, causing the temperature to rise and eventually surpass 30$^\circ$C, which turns the heater off; when the temperature subsequently falls below 20$^\circ$C again, the heater is turned back on. App~2 in this group switches off a smart plug, yet the heater should be turned off before the plug to avoid a {\em Disorder Action} conflict. In Group~8, rules that turn on the heater while opening a window lead to a {\em Reduction Impact} conflict. Additionally, a similar {\em Chain Loop} is created when rules to turn the heater on or off and open or close a window affect the room temperature. All of these conflicts were missed by previous works.
+
+Turning to Table~\ref{tbl:eval-homeguard}, HomeGuard overlooks every {\em Duplication Action} conflict, such as those found in Groups 2 and 7. Since the apps in Groups~3, 5, 7, 8, 9 and 10 are labeled as {\em Convenience}, their actions carry a risk score lower than medium. The chains in these groups do not actually trigger {\em Chain Enable} or {\em Chain Disable} conflicts, yet HomeGuard still flags them as such. Furthermore, HomeGuard fails to detect several other critical conflicts. For example, in Group~1, turning on a fan can cause the temperature to fall below 72$^\circ$F, triggering a {\em Chain Enable} conflict. In Group~3, running both a heater and an oven rapidly increases the ambient temperature, producing an {\em Accumulation Impact} conflict. In Group 4, turning on a fan can cause the overall power consumption to exceed a 3000W threshold. As the fan is then turned off, the resulting temperature increase may trigger the fan to turn on again, creating a {\em Chain Loop} conflict. In Group~5, turning on a humidifier and turning off a vent increases humidity, also forming an {\em Accumulation Impact}. In Group~7, rules that activate lights to turn on and off simultaneously amount to both a {\em Duplication Action} and {\em Contradictory Action} conflict. HomeGuard fails to detect any of these conflicts.
+
+% Similarly, in Set 4 of HomeGuard, two rules result in a \textit{Chain Loop} conflict that HomeGuard fails to detect. Rule $r_1$ states that the fan should be turned on when the temperature exceeds 80$^\circ$C, while rule $r_2$ specifies that the fan should be turned off when power usage exceeds 3000W. This configuration creates a loop: turning off the fan causes the temperature to rise again, exceeding 80$^\circ$C and reactivating the fan, which subsequently increases power usage and triggers $r_2$ to turn the fan off once more. This cycle repeats, resulting in a continuous \textit{Chain Loop}. Remarkably, \toolname{} achieves 100\% accuracy for all test cases.
+
+\subsection{Conflict Detection}
+\label{sec-eval-det}
+
+To compare \toolname~with IoTCom and IoTSan, we generated random SmartApps, grouped them in sets ranging from 5 to 25, and configured each group according to the requirements of each tool.
+
+Figure~\ref{fig:comparison} presents the results of the detection comparison: Figure~\ref{fig:comparison}(a) shows the average detection time across different app sizes. Leveraging an efficient graph search algorithm, \toolname{} avoids the time-consuming model checks required by other approaches. As a result, it analyzes 25 single-rule apps in only 0.05 seconds, compared to 242.98 seconds for IoTCom and 278.98 seconds for IoTSan, achieving a reduction of over 99\% in detection time. 
+
+Figure~\ref{fig:comparison}(b) further shows that our tool identifies the largest number of potential conflicts, demonstrating promising detection accuracy and coverage. While IoTCom occasionally detects more \textit{Chain Enable} and \textit{Chain Disable} conflicts for smaller app groups, this is because it considers all possible rule connections as conflicts, without distinguishing whether the interactions lead to harmful outcomes. In contrast, \toolname{} classifies a connection as a conflict only if the action has a risk level greater than \textit{medium}. Moreover, IoTCom labels actions with the same capability as \textit{Duplication}, but this approach can be misleading: the same capability may connect to different devices, and thus some duplications reported by IoTCom are not genuine. Overall, \toolname{} detects the most numerous and diverse types of conflicts, highlighting its efficiency and effectiveness.
+
+
+\begin{figure}[t]
+    \centering
+    \captionsetup{font=footnotesize}
+    \caption{Comparison of different tools. (a) Average time consumption; (b) Total number of conflicts detected.}
+    % \input{pic/inter_comparison}
+    \includegraphics[width=1\linewidth]{pic/comparison.pdf}
+    \label{fig:comparison}
+    \vspace{-8mm}
+\end{figure}
+
+To evaluate the large-scale conflict detection capabilities of \toolname{}, we conducted experiments using a dataset of 6,975 real-world IoT apps. In each experiment, we randomly selected groups of 5 to 25 apps from the dataset and assumed that all physical connections were valid. Each experiment was repeated 2,000 times to calculate the average number of conflicts per group. The results, summarized in Figure~\ref{fig:conflicts}, provide an overview of the average number of detected conflicts across all 10 conflict types. Specifically, Figure~\ref{fig:conflicts}(a) highlights {\em conditional conflicts}, while Figure~\ref{fig:conflicts}(b) focuses on {\em deterministic conflicts}. Our findings show that \textit{Contradictory Action} is the most frequently detected interaction threat, with deterministic rule conflicts occurring far less often than conditional ones. Among deterministic conflicts, \textit{Chain}-related conflicts are the most prevalent, which aligns with our expectation given the assumption that all physical connections are valid, making deterministic interactions more common. We also discovered conflicts caused by \textit{Force Action}, a type of conflict not previously reported in other studies. Our analysis revealed that approximately 2.27\% of all conflicts can be attributed to \textit{Force Action}. Finally, to validate our results, we randomly selected a 20 app group containing a total of 87 identified rule conflicts, manually reviewed and confirmed the accuracy of every detected conflict.
+
+\begin{figure}[t]
+    \centering
+    \captionsetup{font=footnotesize}
+    \caption{The average number of conflicts per group. (a) Conditional conflicts; (b) Deterministic conflicts.}
+    % \input{pic/inter_conflicts}
+    \includegraphics[width=1\linewidth]{pic/statistics.pdf}
+    \label{fig:conflicts}
+    \vspace{-4mm}
+\end{figure}
+
+\subsection{Conflict Handling}
+\label{sec-eval-mit}
+
+\begin{figure}[t]
+    \centering
+    \captionsetup{font=footnotesize}
+    \caption{Estimation of $\lambda$ from rule count and penalty change.}
+    % \input{pic/inter_lambda}
+    \includegraphics[width=1\linewidth]{pic/lambda.pdf}
+    \label{fig:lambda}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \captionsetup{font=footnotesize}
+    \caption{Impact of conflict resolution on (a) Rule count and (b) Penalties.}
+    % \input{pic/inter_lambda}
+    \includegraphics[width=1\linewidth]{pic/performance.pdf}
+    \label{fig:performance}
+\end{figure}
+
+
+To resolve conflicts effectively, it is essential to determine the optimal value of the parameter $\lambda$ in the conflict-handling objective function. $\lambda$ controls the trade-off between preserving rules and avoiding conflicts. If $\lambda$ is too small, the system may remove excessive rules, reducing functionality; if too large, it may tolerate too many conflicts, leading to unpredictable or unsafe behavior. Finding the right balance ensures an optimal trade-off between stability and flexibility. 
+
+We describe this balance in rule addition using the concepts of marginal cost and marginal benefit. The marginal cost is the additional penalty incurred when a new rule is added, denoted as $\Delta Penalty$, which captures the extra conflicts introduced with existing rules. The marginal benefit is the extra reward gained from adding a new rule, denoted as $\lambda$. If $\Delta Penalty > \lambda$, the optimizer favors removing the rule; if $\Delta Penalty < \lambda$, it favors keeping the rule. Equilibrium is reached when $\lambda \approx \Delta Penalty$, meaning the net effect of adding a rule is zero. At this point, $\lambda$ captures the precise trade-off, allowing the system to balance competing objectives and achieve scalable conflict resolution without overfitting or underfitting rules.
+%If the marginal cost $\Delta Penalty$ is greater than the marginal benefit $\lambda$, the optimizer prefers to remove the rule. If the marginal cost is smaller, the optimizer prefers to keep the rule. At equilibrium, the two are balanced (i.e., $\lambda \approx \Delta Penalty$), meaning the net effect of adding a new rule is zero. At this point, $\lambda$ represents the exact trade-off where the system balances two competing objectives, resulting in a solution that scales efficiently without overfitting or underfitting rules.
+
+To estimate the value of $\lambda$, we calculate the penalty change incurred by adding a single rule to each group. Specifically, we analyze five groups of randomly selected apps, each containing between 5 and 25 apps with varying numbers of rules. For each group, we first measure the overall penalty, then add one rule, re-measure the penalty, and compute the penalty change. We record the average number of rules per group against the corresponding penalty change. This process is repeated 500 times to ensure robust results. Finally, we plot the average number of rules against the average penalty change in Figure~\ref{fig:lambda}. The results show that the penalty change is linearly related to the number of rules, based on which, we further derived that $\lambda(N) = 0.37\times N+0.12$, where $N$ is the number of rules.
+
+Figure~\ref{fig:performance} illustrates the effect of conflict resolution on rule count and penalties. As the number of rules increases, the total penalty also rises. After applying our conflict resolution algorithm, penalties drop significantly while the number of valid rules remains close to the maximum, with only a slight reduction. These results demonstrate that the proposed approach effectively mitigates conflicts while preserving functionality, ensuring a stable and efficient smart home environment.
+
+
+
+\subsection{Case Study}
+\label{sec-eval-case}
+
+% \begin{figure}[t] \centering
+%     % \begin{tabular}{c}
+%     \captionsetup{font=footnotesize}
+%     \caption{Device layout in the room.}
+%     \includegraphics[width=0.85\linewidth]{pic/layout.png}
+%     % \end{tabular}{c}
+%     \label{fig:layout}
+% \end{figure}
+
+To illustrate the conflict-handling process, we present case studies using three apps from Group 4 in Table~\ref{tbl:eval-acc}, with details provided in Table~\ref{tbl:eval-apps}. A randomly generated layout of the devices associated with these apps is shown in Figure~\ref{fig:gui}(b). Risk scores and conflict rankings are represented numerically as follows: 3 for \textit{high}, 2 for \textit{medium}, and 1 for \textit{low}. The initial environment is configured with a room size of $5m \times 4m \times 3m$, an ambient temperature of 70$^\circ$F, an oven temperature of 450$^\circ$F, a smoke generation rate of 50 mg/min, and an initial smoke concentration of 0 mg/m$^3$. In addition, we specify a predefined behavior property: \textit{DON'T turn on the oven WHEN no one is at home}.
+
+The detection results are summarized in Table~\ref{tbl:results} and Figure~\ref{fig:gui}(d). All three apps belong to the \textit{Safety \& Security} category. Accordingly, the action \textit{oven.heating} is assigned a high risk score, while \textit{door.open} is assigned a low risk score. These two actions have opposite physical effects through both the smoke and temperature channels. Moreover, action \textit{oven.heating} generates smoke, which influences the trigger \textit{smoke.detected}, creating a link between $r_2$ and $r_3$. Since these are physical interactions, we apply the flow functions of the temperature and smoke channels to confirm their validity. This interaction chain also violates the predefined behavior property, resulting in one violation attributed to \textit{oven.heating}. The interaction between \textit{oven.heating} and \textit{door.open} forms a \textit{Reduction Impact} conflict, denoted as $L_1$. Its conflict ranking is low, and the overall risk score is the average of the risk scores and violations of the two actions involved, resulting in a conflict penalty of 2.5 for $L_1$. 
+
+For conflict $L_2$, $r_1$ and $r_2$ are linked through the cyber channel \textit{location.Home}. Since \textit{oven.heating} is a high-risk action, the chain constitutes a \textit{Chain Enable} conflict. As this action also violates the predefined behavior property, its overall risk score increases to 4. With a medium conflict ranking, the penalty for $L_2$ is 8. 
+
+For conflict $L_3$, rule $r_2$ is linked with rule $r_3$ through the smoke channel. However, because \textit{door.open} has a low risk score, this is not considered a genuine conflict.
+
+To resolve these interaction threats, we remove the conflicting rules. Since both genuine conflicts are conditional, the weighted penalty score for the current set of rules is 5.25. With $\lambda = 1.23$, the value of the objective function is 1.56. After removing rule $r_2$, the penalty score drops to 0 while preserving the maximum number of valid rules, yielding an optimal objective function value of -2.46.
+
+\begin{table}[t]
+    \captionsetup{font=footnotesize}
+    \caption{Details of example apps in Group~4.}
+    \centering
+    \resizebox{\linewidth}{!}{
+        % \begin{scriptsize}
+        \begin{tabular}{l|l|l|l}
+            % \begin{tabular}{p{0.7cm}|p{1.5cm}|p{2.8cm}|p{1.5cm}}
+            \hline
+            \textbf{Rule} & \textbf{Category} & \textbf{Trigger} & \textbf{Action} \\ \hline
+            \hline
+            $r_1$              & Safety\&Security  & presence.not present  & location.Home        \\ \hline
+            $r_2$              & Safety\&Security  & location.Home         & oven.heating         \\ \hline
+            $r_3$              & Safety\&Security  & smoke.detected          & door.open            \\
+            \hline
+        \end{tabular}
+    }
+    % \end{scriptsize}
+    % \flushleft{
+    %   \footnotesize
+    %   $\fullcirc$: include, $\emptycirc$: not include.
+    % }
+
+    \label{tbl:eval-apps}
+\end{table}
+
+\begin{table}[t]
+    \captionsetup{font=footnotesize}
+    \caption{Detection results of interaction threats for example apps.}
+    \centering
+    \resizebox{\linewidth}{!}{
+        % \begin{scriptsize}
+        \begin{tabular}{l|l|l|l|l|l|l|l}
+            % \begin{tabular}{p{0.2cm}|p{0.9cm}|p{1.1cm}|p{0.3cm}|p{0.4cm}|p{0.7cm}|p{0.8cm}|p{0.6cm}}
+            \hline
+            \textbf{No.} & \textbf{Type} & \textbf{Ranking} & \textbf{Rules}         & \textbf{Action} & \textbf{Risk} & \textbf{Violation} & \textbf{Penalty} \\ \hline
+            \hline
+            $L_1$      & \textbf{C.4}     &  Low          & \makecell[l]{$r_2$                                                                                                                  \\ $r_3$} & \makecell[l]{over.heating\\door.open} & \makecell[l]{High\\Low}     & \makecell[l]{1\\0} & 2.5 \\ \hline
+            $L_2$        & \textbf{C.8}  & Medium                    & $r_1 \rightarrow r_2 $ & oven.heating    & High                      & 1 &     8           \\ \hline
+            \rowcolor{lightgray} $L_3$    & \textbf{C.8}  & Medium               & $r_2 \rightarrow r_3 $ & door.open       & Low                  & 0                  & 2                \\ \hline
+        \end{tabular}
+        % \end{scriptsize}
+    }
+    \label{tbl:results}
+\end{table}
+
+\subsection{Performance Overhead}
+\label{sec-eval-ove}
+
+\begin{table}[t]
+    \captionsetup{font=footnotesize}
+    \caption{Performance evaluation of system components.}
+    \centering
+
+    \resizebox{\linewidth}{!}{
+
+        \begin{tabular}{l|c|c|c|c}
+            \hline
+            \multirow{2}{*}{\textbf{\# App}} & \multirow{2}{*}{\textbf{Avg \# Rules}} & \multicolumn{3}{c}{\textbf{Time(s)/Memory(MB)}} \\
+            \cline{3-5}
+            & & \textbf{Conflicts Detector} & \textbf{Conflicts Resolver} & \textbf{Total}\\
+            \hline
+            \hline
+
+            \multirow{2}{*}{ 5 } & 9 & 0.21/0.11 & 14.69/0.31 & 14.90/0.42 \\ \cline{2-5}
+            & 10 & 0.26/0.12 & 19.68/0.31 & 19.94/0.43 \\ \hline
+
+            \multirow{2}{*}{ 25 } & 45 & 8.66/1.50 & 714.32/1.48 & 722.98/2.98 \\ \cline{2-5}
+            & 46 & 8.90/1.52 & 742.81/1.53 & 751.70/3.05 \\ \hline
+            
+            %\multirow{2}{*}{ 5 } & 9.29 & 0.21/0.11 & 14.69/0.31 & 14.90/0.42 \\ \cline{2-5}
+            %& 10.29 & 0.26/0.12 & 19.68/0.31 & 19.94/0.43 \\ \hline
+
+            %\multirow{2}{*}{ 25 } & 45.70 & 8.66/1.50 & 714.32/1.48 & 722.98/2.98 \\ \cline{2-5}
+            %& 46.70 & 8.90/1.52 & 742.81/1.53 & 751.70/3.05 \\ \hline
+
+        \end{tabular}
+    }
+    % \end{scriptsize}
+    \label{tbl:performance}
+\end{table}
+
+To evaluate the performance overhead of \toolname{}, we measured the average time and memory consumption of the Conflict Detector and Resolver across randomly selected groups containing 5 to 25 apps. As shown in Table~\ref{tbl:performance}, \toolname{} required an average of 14.9 seconds for groups with 5 apps and 723 seconds for groups with 25 apps (averaged over 500 runs)   to detect and resolve all rule conflicts. Notably, the Detector was significantly faster than the Resolver. We further measured the overhead of adding a new rule. In both settings, a single added rule resulted in only a slight increase in time and memory usage. These results demonstrate that the system scales efficiently, maintaining low overhead even as rule complexity increases.
+

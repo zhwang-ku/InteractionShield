@@ -1,0 +1,129 @@
+% \makeatletter
+% \pgf@process{\pgfpointanchor{shift_vector}{center}}
+% \typeout{shift_vector = (\the\pgf@x , \the\pgf@y)}
+% \makeatother
+
+\begin{tikzpicture}[
+        box/.style={
+            base_node,
+            rounded corners=3pt,
+            minimum width=3.4cm,
+            minimum height=0.9cm,
+        },
+    ]
+    \def\vertsep{2.2cm}
+    \def\physep{1.5cm}
+    \def\framesep{-2.5cm}
+
+    % IoT Apps
+    \node[box_orange] (sa) {SmartApps};
+    \node[title, above=0.1cm of sa] (atitle) {IoT Apps};
+    \node[box_orange, below=of sa] (ifttt) {IFTTT Applets};
+    \node[box_orange, below=of ifttt] (ohr) {OpenHAB Rules};
+    \node[container, fit=(atitle) (sa) (ifttt) (ohr)] (apps) {};
+
+    % \path
+    % node[box_purple, opacity=0] (rrule) {Rule Representation}
+    % node[title, above=0.1cm of rrule, opacity=0] (ctitle) {Rule \&\& Chain\\ Constructor}
+    % node[box_purple, below=of rrule, opacity=0] (ciden) {Components\\ Identification}
+    % node[box_purple, below=of ciden, opacity=0] (rgen) {Rule \&\& Chain\\ Generation}
+    % node[container, fit=(ctitle) (ciden) (rgen), opacity=0] (constructor) {};
+    %
+    % \path let
+    % \p1 = (apps.east),
+    % \p2 = (constructor.west),
+    % \n1 = {\framesep}
+    % in
+    % \pgfextra{\coordinate (shift_vector) at (\x1 - \n1, \y1 - \y2);};
+
+    \begin{scope}[shift={(126.30145pt, -5.145pt)}]
+        % Rule and Chain Constructor
+        \node[box_purple] (rrule) {Rule Representation};
+        \node[title, above=0.1cm of rrule] (ctitle) {Rule \&\& Chain\\ Constructor};
+        \node[box_purple, below=of rrule] (ciden) {Components\\ Identification};
+        \node[box_purple, below=of ciden] (rgen) {Rule \&\& Chain\\ Generation};
+        \draw[arrow] (rrule) -- (ciden);
+        \draw[arrow] (ciden) -- (rgen);
+        \node[container, fit=(ctitle) (ciden) (rgen)] (constructor) {};
+    \end{scope}
+
+    \draw[arrow] (apps.east) -- (constructor.west);
+
+    % \path
+    % node[box_lightblue, opacity=0] (rmod) {Relation Modeling}
+    % node[title, above=0.1cm of rmod, opacity=0] (dtitle) {Conflicts Detector}
+    % node[box_lightblue, below=of rmod, opacity=0] (idet) {Interference \&\& \\ Conflicts Detection}
+    % node[box_lightblue, below=of idet, opacity=0] (bvdet) {Behavior Violation \\ Detection}
+    % node[container, fit=(dtitle) (rmod) (idet) (bvdet), opacity=0] (detector) {};
+    %
+    % \path let
+    % \p1 = ($(constructor.north east) !1/2! (constructor.south east)$),
+    % \p2 = ($(detector.north west) !1/2! (detector.south west)$),
+    % \n1 = {\framesep}
+    % in
+    % \pgfextra{\coordinate (shift_vector) at (\x1 - \n1, \y1 - \y2);};
+
+    \begin{scope}[shift={(252.60289pt, 0.855pt)}]
+        % Conflicts Detector
+        \node[box_lightblue] (rmod) {Relation Modeling};
+        \node[title, above=0.1cm of rmod] (dtitle) {Conflicts Detector};
+        \node[box_lightblue, below=of rmod] (idet) {Interference \&\& \\ Conflicts Detection};
+        \node[box_lightblue, below=of idet] (bvdet) {Behavior Violation \\ Detection};
+        \draw[arrow] (rmod) -- (idet);
+        \draw[arrow] (idet) -- (bvdet);
+        \node[container, fit=(dtitle) (rmod) (idet) (bvdet)] (detector) {};
+    \end{scope}
+
+    \draw[arrow] ($(constructor.north east) !1/2! (constructor.south east)$) -- ($(detector.north west) !1/2! (detector.south west)$);
+    % \draw[arrow] (constructor) -- (detector);
+
+    % \path
+    % node[box_bluegray, opacity=0] (cpen) {Conflicts Penalty}
+    % node[title, above=0.1cm of cpen, opacity=0] (ptitle) {Conflicts Resolver}
+    % node[box_bluegray, below=of cpen, opacity=0] (chand) {Conflicts Handling}
+    % node[container, fit=(ptitle) (cpen) (chand), opacity=0] (resolver) {};
+    %
+    % \path let
+    % \p1 = ($(detector.north east) !1/4! (detector.south east)$),
+    % \p2 = ($(resolver.north west) !3/4! (resolver.south west)$),
+    % \n1 = {\framesep}
+    % in
+    % \pgfextra{\coordinate (shift_vector) at (\x1 - \n1, \y1 - \y2);};
+
+    \begin{scope}[shift={(378.90434pt, 38.37886pt)}]
+        % Conflicts Resolver
+        \node[box_bluegray] (cpen) {Conflicts Penalty};
+        \node[title, above=0.1cm of cpen] (ptitle) {Conflicts Resolver};
+        \node[box_bluegray, below=of cpen] (chand) {Conflicts Handling};
+        \node[container, fit=(ptitle) (cpen) (chand)] (resolver) {};
+
+        \draw[arrow] (cpen) -- (chand);
+    \end{scope}
+    \draw[arrow] ($(detector.north east) !1/4! (detector.south east)$) -- ($(resolver.north west) !3/4! (resolver.south west)$);
+
+    % \path
+    % node[box_red, opacity=0] (rsco) {Risk Score}
+    % node[title, above=0.1cm of rsco, opacity=0] (rtitle) {Risk Analyzer}
+    % node[box_red, below=of rsco, opacity=0] (rcc) {Rule Conflicts\\ Categorization}
+    % node[container, fit=(rtitle) (rsco) (rcc), opacity=0] (risk) {};
+    %
+    % \path let
+    % \p1 = ($(detector.north east) !3/4! (detector.south east)$),
+    % \p2 = ($(risk.north west) !1/4! (risk.south west)$),
+    % \n1 = {\framesep}
+    % in
+    % \pgfextra{\coordinate (shift_vector) at (\x1 - \n1, \y1 - \y2);};
+
+    \begin{scope}[shift={(378.90434pt, -75.86333pt)}]
+        % Risk Analyzer
+        \node[box_red] (rsco) {Risk Score};
+        \node[title, above=0.1cm of rsco] (rtitle) {Risk Analyzer};
+        \node[box_red, below=of rsco] (rcc) {Rule Conflicts\\ Categorization};
+        \node[container, fit=(rtitle) (rsco) (rcc)] (risk) {};
+
+        \draw[arrow] (rsco) -- (rcc);
+    \end{scope}
+    \draw[arrow] ($(risk.north west) !1/4! (risk.south west)$) -- ($(detector.north east) !3/4! (detector.south east)$);
+    \draw[arrow] (risk) -- (resolver);
+
+\end{tikzpicture}

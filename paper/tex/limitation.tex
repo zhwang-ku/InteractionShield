@@ -1,0 +1,7 @@
+\section{Limitations and Discussion}
+\label{sec-limitation}
+
+\vspace{1mm}
+\noindent {\bf Properties Conflicts.} Resolving rule conflicts often requires balancing competing priorities, such as comfort, energy efficiency, and security. Users play a crucial role in determining the right balance based on their individual needs. To accommodate this, we allow users to define their own behavior properties, assuming they will provide accurate and meaningful inputs. However, inexperienced users may struggle to express their preferences correctly or may inadvertently introduce conflicting properties. Currently, we do not address conflicts within user-provided behavior properties. In future work, we plan to incorporate mechanisms to detect and resolve such conflicts.
+
+\noindent {\bf Device Context.} Our work focuses on widely used devices across major IoT platforms, but newly introduced device categories may not yet be covered. Moreover, device risk is highly context-dependent. For example, a light in the bedroom may pose a different level of risk than one in the living room. Our current approach does not capture this level of granularity. %To improve conflict detection and better align with user expectations, we plan to incorporate NLP techniques in future work to model device scope and usage context.

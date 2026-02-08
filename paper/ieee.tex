@@ -1,0 +1,152 @@
+\documentclass[conference,compsoc]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+%%%% pdfLaTeX
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+% \usepackage{mathpazo}
+% \usepackage{mathptmx}
+%%%% pdfLaTeX
+
+\usepackage{
+    amsfonts,
+    amsmath,
+    bbding,
+    caption,
+    cite,
+    color,
+    colortbl,
+    enumitem,
+    float,
+    framed,
+    graphics,
+    graphicx,
+    listings,
+    makecell,
+    multirow,
+    subcaption,
+    tikz,
+    txfonts,
+    url,
+    wrapfig,
+    xcolor,
+}
+\lstset{
+    basicstyle=\ttfamily\scriptsize,
+    breaklines=true,
+    commentstyle=\color{gray},
+    frame=lines,
+    keywordstyle=\color{blue},
+    language=java,
+    morekeywords={def, input, title, if, else, subscribe, schedule, unsubscribe, when, then, end, options, runIn},
+    numbers=right,
+    numbersep=-5pt,
+    showspaces=false,
+    showstringspaces=false,
+    stringstyle=\color{red},
+}
+\newcommand*\emptycirc[1][0.6ex]{\tikz\draw (0,0) circle (#1);}
+\newcommand*\halfcirc[1][0.6ex]{%
+    \begin{tikzpicture}
+        \draw[fill] (0,0)-- (90:#1) arc (90:270:#1) -- cycle ;
+        \draw (0,0) circle (#1);
+\end{tikzpicture}}
+\newcommand*\fullcirc[1][0.6ex]{\tikz\fill (0,0) circle (#1);}
+
+\newcommand\toolname{\textsf{InteractionShield}}
+
+\newcommand{\newc}{\color{blue}}
+\newcommand{\oldc}{\color{black}}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+%%
+%% The "title" command has an optional parameter,
+%% allowing the author to define a "short title" to be used in page headers.
+\title{\toolname{}: Harnessing Event Relations for Interaction Threat \\ Detection and Resolution in Smart Homes}
+
+%%%%%%%%%%%%%%%% Authors' Info %%%%%%%%%%%%%%%%%
+%%
+%% The "author" command and its associated commands are used to define
+%% the authors and their affiliations.
+
+\author{
+    \IEEEauthorblockN{Zhaohui Wang}
+    \IEEEauthorblockA{\textit{The University of Kansas}\\ zhwang@ku.edu}
+    \and
+    \IEEEauthorblockN{Bo Luo}
+    \IEEEauthorblockA{\textit{The University of Kansas}\\ bluo@ku.edu}
+    \and
+    \IEEEauthorblockN{Fengjun Li}
+    \IEEEauthorblockA{\textit{The University of Kansas}\\ fli@ku.edu}
+}
+
+% \author{Zhaohui Wang}
+% \orcid{0009-0002-8489-5106}
+% \affiliation{%
+%   \institution{The University of Kansas}
+%   \city{Lawrence}
+%   \state{Kansas}
+%   \country{USA}}
+% \email{zhwang@ku.edu}
+%
+% \author{Bo Luo}
+% \orcid{0000-0001-8196-2436}
+% \affiliation{%
+%   \institution{The University of Kansas}
+%   \city{Lawrence}
+%   \state{Kansas}
+%   \country{USA}}
+% \email{bluo@ku.edu}
+%
+% \author{Fengjun Li}
+% \orcid{0000-0003-4079-2228}
+% \affiliation{%
+%   \institution{The University of Kansas}
+%   \city{Lawrence}
+%   \state{Kansas}
+%   \country{USA}}
+% \email{fli@ku.edu}
+
+%%
+%% By default, the full list of authors will be used in the page
+%% headers. Often, this list is too long, and will overlap
+%% other information printed in the page headers. This command allows
+%% the author to define a more concise list
+%% of authors' names for this purpose.
+
+\maketitle
+
+%%
+%% The abstract is a short summary of the work to be presented in the
+%% article.
+\begin{abstract}
+    The widespread adoption of IoT devices and applications in smart homes has transformed the way we engage with our living environments. While enabling seamless automation and intelligent functionalities, interactions between different IoT applications, typically through trigger-condition-action (TCA) rules, may introduce new interaction threats due to rule conflicts, which sometimes lead to severe security and safety risks. However, existing detection and defense approaches often tackle specific threat categories in isolation, thereby failing to deliver a holistic perspective and robust, comprehensive protection. In this paper, we present \toolname{}, a novel framework that systematically detects and resolves rule conflicts by leveraging a logic analysis model based on event relations. The \toolname{} framework formalizes event relationships, detects event interferences, and classifies rule conflicts. It generates risk scores and conflict rankings to enable comprehensive conflict detection and risk assessment. To address the identified interaction threats, an optimization-based approach is employed to mitigate risks while maintaining system functionality. Evaluated on large-scale real-world IoT datasets, \toolname{} effectively enhances system reliability, offering a robust solution for detecting and resolving rule conflicts in smart environments.
+\end{abstract}
+
+%%
+%% Keywords. The author(s) should pick words that accurately describe
+%% the work being presented. Separate the keywords with commas.
+\begin{IEEEkeywords}
+    Smart Homes, IoT, Security, Rule Conflicts
+\end{IEEEkeywords}
+
+\input{tex/introduction}
+\input{tex/problem}
+\input{tex/conflict}
+\input{tex/design}
+\input{tex/evaluation}
+\input{tex/relatedwork}
+\input{tex/limitation}
+\input{tex/conclusion}
+
+% \bibliographystyle{plain}
+% \bibliographystyle{unsrt}
+\bibliographystyle{ieeetr}
+\bibliography{tex/reference}
+
+\input{tex/appendix}
+
+\end{document}

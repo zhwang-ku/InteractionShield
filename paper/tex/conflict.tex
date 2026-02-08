@@ -1,0 +1,425 @@
+\section{Events and Conflicts}
+\label{sec-conflict}
+
+Different IoT platforms adopt varying paradigms, which can hinder comprehensive conflict detection. To address this, we seek clean logic with minimal abstractions. By merging components and breaking down complex rule structures into the smallest indivisible segments, we obtain a fine-grained representation that ensures a consistent level of detail across all IoT platforms. Conflicts are then identified through a modular, bottom-up hierarchy for precision and completeness.
+
+\subsection{Rules Reduction}
+Trigger-Condition-Action (TCA) rules are fundamental to event-driven programming and rule-based systems. These rules consist of three key components: a trigger (e.g., an incoming event or system state) that activates the rule, a condition that checks whether certain constraints are met, and an action that is executed only if both the trigger and condition are satisfied. Moreover, the condition itself can be interpreted as an additional trigger indicating a particular state, which allows us to merge the trigger and condition into a single logical unit, thereby simplifying TCA rules into Trigger-Action (TA) rules. We replace the separate trigger $T$ and condition $C$ with a new trigger defined as their conjunction $T \wedge C$, ensuring the action is executed only when both the original trigger and condition are satisfied.
+
+% \subsection{Rule Interaction Vulnerabilities}
+%\vspace{1mm}
+%LTL/CTL reachablilty
+\begin{table*}[t]
+    \captionsetup{font=footnotesize}
+    \caption{Event relations.}
+    \centering
+
+    % \begin{scriptsize}
+    \resizebox{\linewidth}{!}{
+        % \begin{tabular}{p{0.8cm}|p{2cm}|p{0.4cm}|p{4.45cm}|p{8.0cm}}
+        \begin{tabular}{l|l|l|l|l}
+            \hline
+            \textbf{Groups} & \textbf{Event Relations} & \textbf{ID}       & \textbf{Auxiliary}                                                                             & \textbf{Description}                                                                 \\ \hline
+            \hline
+            \multirow{6}{*}{\makecell[c]{Logical                                                                                                                                                                                                                   \\Relation}} & Logical Equal                                       & L$_{\text{Equl}}$ & $(d=d')\wedge (c=c') \wedge (\phi\equiv\phi')$  & Same device/rule component, predicates logically equivalent.                                                                                                             \\ \cline{2-5}
+            & Logical Contain          & L$_{\text{Cont}}$ & $(d=d')\wedge (c=c') \wedge (\phi\subset\phi')$                                                & Same device/rule component, one predicate proper subset of the other (not equal).    \\ \cline{2-5}
+            & Logical Intersection     & L$_{\text{Ints}}$ & $(d=d')\wedge (c=c') \wedge (\phi||\phi')\wedge (\phi\cap\phi'\neq\varnothing)$                & Same device/rule component, predicates have intersection (not equal/subset).         \\ \cline{2-5}
+            & Logical Disjoint         & L$_{\text{Dsjt}}$ & $(d=d')\wedge (c=c') \wedge (\phi\cap\phi'=\varnothing) \wedge (\phi\cup\phi'\neq\mathcal{U})$ & Same device/rule component, predicates disjoint, union doesn't span entire domain.   \\ \cline{2-5}
+            & Logical Universal        & L$_{\text{Univ}}$ & $(d=d')\wedge (c=c') \wedge (\phi\cap\phi'=\varnothing) \wedge (\phi\cup\phi'=\mathcal{U})$    & Same device/rule component, predicates non-overlap, union spans entire domain.        \\ \cline{2-5}
+            & Logical Independent      & L$_{\text{Indp}}$ & $d\neq d'$                                                                                     & Different device, same rule component.                                               \\ \hline
+            \multirow{7}{*}{\makecell[c]{Temporal                                                                                                                                                                                                                  \\Relation}} & Time Precede                                        & M$_{\text{Prce}}$ & $t_e<t'_b$         & One event occurs entirely before the other event.                                                                                                       \\ \cline{2-5}
+            & Time Meet                & M$_{\text{Meet}}$ & $t_e=t'_b$                                                                                     & One event ends exactly as the other event begins.                                    \\ \cline{2-5}
+            & Time Overlap             & M$_{\text{Ovrl}}$ & $t_b<t'_b<t_e<t'_e$                                                                            & One event starts before and ends during the other event.                             \\ \cline{2-5}
+            & Time Contain             & M$_{\text{Cont}}$ & $(t_b<t'_b)\wedge (t_e>t'_e)$                                                                  & One event completely contains the duration of the other event.                       \\ \cline{2-5}
+            & Time Start               & M$_{\text{Star}}$ & $(t_b=t'_b)\wedge (t_e\neq t'_e)$                                                              & Both events begin at the same time but end differently.                              \\ \cline{2-5}
+            & Time Finish              & M$_{\text{Fnsh}}$ & $(t_b\neq t'_b)\wedge (t_e=t'_e)$                                                              & Both events end at the same time but begin differently.                              \\ \cline{2-5}
+            & Time Equal               & M$_{\text{Equl}}$ & $(t_b=t'_b)\wedge (t_e=t'_e)$                                                                  & Both events have identical begin and end time.                                       \\ \hline
+            \multirow{2}{*}{\makecell[c]{Causal                                                                                                                                                                                                                    \\Relation}} & Causal Cause                                        & S$_{\text{Caus}}$ & $e_i \mapsto e_{i'}$                   & One event directly or indirectly generates or influences the other event.                                                                                                  \\ \cline{2-5}
+            & Causal Precondition      & S$_{\text{Prcn}}$ & $e_i \Rightarrow e_{i'}$                                                                       & One event serves as a prerequisite for the other event to become possible. \\ \hline
+            \multirow{2}{*}{\makecell[c]{Corefer                                                                                                                                                                                                                   \\Relation}} & Corefer Same & F$_{\text{Same}}$ & $\Delta(h,l,l')>0$ & Both events influence the same physical channel and act in the same direction. \\ \cline{2-5}
+            & Corefer Opposite         & F$_{\text{Oppo}}$ & $\Delta(h,l,l')<0$                                                                             & Both events influence the same physical channel but act in opposite directions.
+            \\ \hline
+        \end{tabular}
+    }
+    % \end{scriptsize}
+    \flushleft
+    {Note: $d$ denotes a device type and $c$ a rule component; $\phi$ is a Boolean predicate; $t_b$ and $t_e$ are the begin and end times, respectively; and $e_i$ is the event associated with device $i$. The function $\Delta(h,l,l')$ captures the influence of a shared channel $h$ between devices at locations $l$ and $l'$. We use $x||y$ to indicate that neither is a subset of the other nor are they equal. The symbol $\mapsto$ denotes cause, and $\Rightarrow$ denotes a precondition.  }
+    % \captionsetup{font=footnotesize}
+    \label{tbl:event_relation}
+\end{table*}
+
+\begin{table*}[t]
+    \captionsetup{font=footnotesize}
+    \caption{Event interferences.}
+    \centering
+    % \begingroup
+    % \setlength{\extrarowheight}{0.6pt}
+    % \begin{scriptsize}
+
+    \resizebox{\linewidth}{!}{
+        \begin{tabular}{l|l|l|llllll|lllllll|ll|ll|l}
+            % \begin{tabular}{p{0.6cm}|p{2cm}|p{0.15cm}|p{0.01cm}p{0.01cm}p{0.01cm}p{0.01cm}p{0.01cm}p{0.01cm}|p{0.01cm}p{0.01cm}p{0.01cm}p{0.01cm}p{0.01cm}p{0.01cm}p{0.01cm}|p{0.01cm}p{0.01cm}|p{0.01cm}p{0.01cm}|p{5.3cm}}
+            \hline
+            \multirow{2}{*}{\textbf{Groups}}  & \multirow{2}{*}{\textbf{\makecell[c]{Event                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   \\Interference}}} & \multirow{2}{*}{\textbf{ID}}           & \multicolumn{6}{c|}{\textbf{Logical}}  & \multicolumn{7}{c|}{\textbf{Temporal}} & \multicolumn{2}{c|}{\textbf{Causal}}   & \multicolumn{2}{c|}{\textbf{Corefer}}  & \multirow{2}{*}{\textbf{Description}} \\ \cline{4-20}
+            &                                            &                                   &
+            \rotatebox{90}{L$_{\text{Equl}}$} & \rotatebox{90}{L$_{\text{Cont}}$}          & \rotatebox{90}{L$_{\text{Ints}}$} & \rotatebox{90}{L$_{\text{Dsjt}}$} & \rotatebox{90}{L$_{\text{Univ}}$} & \rotatebox{90}{L$_{\text{Indp}}$} & \rotatebox{90}{M$_{\text{Prce}}$} & \rotatebox{90}{M$_{\text{Meet}}$} & \rotatebox{90}{M$_{\text{Ovrl}}$} & \rotatebox{90}{M$_{\text{Cont}}$} & \rotatebox{90}{M$_{\text{Star}}$} & \rotatebox{90}{M$_{\text{Fnsh}}$} & \rotatebox{90}{M$_{\text{Equl}}$} & \rotatebox{90}{S$_{\text{Caus}}$} & \rotatebox{90}{S$_{\text{Prcn}}$} & \rotatebox{90}{F$_{\text{Same}}$} & \rotatebox{90}{F$_{\text{Oppo}}$} &                                                                                                     \\ \hline
+            \hline
+            \multirow{6}{*}{\rotatebox{90}{\makecell[c]{Trigger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              \\Interference}}} & Trigger Equal                                  & $\mathbb{TE}$                     & $\fullcirc$   &             &                          &             & &                                   &               &             & $\fullcirc$              & $\fullcirc$ & $\fullcirc$ & $\fullcirc$                       & $\fullcirc$   &             &                          &             &             & Triggers logically equal, occur simultaneously.                                                                                                                                                                                \\ \cline{2-21}
+            & Trigger Contain                            & $\mathbb{TC}$                     &                                   & $\fullcirc$                       &                                   &                                   &                                   &                                   &                                   &                                   & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       &                                   &             &             &             & One trigger contains the other in same time period.   \\ \cline{2-21}
+            & Trigger Intersection                       & $\mathbb{TI}$                     &                                   &                                   & $\fullcirc$                       &                                   &                                   &                                   &                                   &                                   & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       &                                   &             &             &             & Triggers partially overlap in logic and time.         \\ \cline{2-21}
+            & Trigger Disjoint                       & $\mathbb{TD}$                     &                                   &                                   &      & $\fullcirc$                                                    &                                   &                                   &                                   &                                   & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       &                                   &             &             &             & Triggers are non-overlapping, do not form a universal.         \\ \cline{2-21}
+            & Trigger Universal                          & $\mathbb{TU}$                     &                                   &                                   &                                   &                                   & $\fullcirc$                       &                                   &                                   &                                   & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       &                                   &             &             &             & Triggers form universal set, covering all conditions.     \\ \cline{2-21}
+            & Trigger Independent                          & $\mathbb{TP}$                     &                                   &                                   &                                   &                                   &                      &         $\fullcirc$                            &                  $\fullcirc$                 &            $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       &                                   &             &             &             & Triggers are independent of each other.     \\ \hline
+            \multirow{8}{*}{\rotatebox{90}{\makecell[c]{Action                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               \\Interference}}} & Action Equal                                  & $\mathbb{AE}$                     & $\fullcirc$   &             &                          &             & &                                   &               &             & $\fullcirc$              & $\fullcirc$ & $\fullcirc$ & $\fullcirc$                       & $\fullcirc$   &             &                          &             &             & Two actions logically equal, occur in same period.                                                                                                                                                                                   \\ \cline{2-21}
+            & Action Mutex                               & $\mathbb{AM}$                     &                                   &                                   &                                   & $\fullcirc$                       &                                   &                                   &                                   &                                   & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       &                                   &             &             &             & Two actions are logically disjoint in a short period. \\ \cline{2-21}
+            & Action Opposite                            & $\mathbb{AO}$                     &                                   &                                   &                                   &                                   & $\fullcirc$                       &                                   &                                   &                                   & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       &                                   &             &             &             & Two actions logical opposites, occur in same period.  \\ \cline{2-21}
+            & Action Accumulate                          & $\mathbb{AA}$                     &                                   &                                   &                                   &                                   &                                   & $\fullcirc$                       &                                   &                                   & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       &                                   &             & $\fullcirc$ &             & Actions accumulate physical effects in shared space.      \\ \cline{2-21}
+            & Action Reduce                              & $\mathbb{AR}$                     &                                   &                                   &                                   &                                   &                                   & $\fullcirc$                       &                                   &                                   & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       &                                   &             &             & $\fullcirc$ & Actions diminish physical effects in a nearby context.    \\ \cline{2-21}
+            & Action Force                               & $\mathbb{AF}$                     &                                   &                                   &                                   &                                   &                                   & $\fullcirc$                       &                                   &                                   & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       &                                   & $\fullcirc$ & $\fullcirc$ &             & An action forces the execution of another.                \\ \cline{2-21}
+            & Action Block                               & $\mathbb{AB}$                     &                                   &                                   &                                   &                                   &                                   & $\fullcirc$                       &                                   &                                   & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       &                                   & $\fullcirc$ &             & $\fullcirc$ & One action blocks or prevents another.                    \\ \cline{2-21}
+            & Action Disorder                            & $\mathbb{AD}$                     &                                   &                                   &                                   &                                   &                                   & $\fullcirc$                       & $\fullcirc$                       & $\fullcirc$                       &                                   &                                   &                                   &                                   &                                   &                                   & $\fullcirc$ &             &             & Improper sequencing actions execute in wrong order.       \\ \hline
+            \multirow{4}{*}{\rotatebox{90}{\makecell[c]{Chain                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \\Interference}}} & Cyber Enable                                 & $\mathbb{CE}$                     & $\fullcirc$   & $\fullcirc$ & $\fullcirc$                            &                                   &               &             &                          &             &             & &                                   &               &             & $\fullcirc$                            &                                   &               &             & Action activates trigger through cyber channel.                                                                                                                                                                                      \\ \cline{2-21}
+            & Cyber Disable                              & $\mathbb{CD}$                     &                                   &                                   &                                   &              $\fullcirc$                     & $\fullcirc$                       &                                   &                                   &                                   &                                   &                                   &                                   &                                   &                                   & $\fullcirc$                       &             &             &             & Action deactivates trigger via a cyber channel.           \\ \cline{2-21}
+            & Physical Enable                            & $\mathbb{PE}$                     &                                   &                                   &                                   &                                   &                                   & $\fullcirc$                       &                                   &                                   &                                   &                                   &                                   &                                   &                                   & $\fullcirc$                       &             & $\fullcirc$ &             & Action activates trigger through a physical medium.       \\ \cline{2-21}
+            & Physical Disable                           & $\mathbb{PD}$                     &                                   &                                   &                                   &                                   &                                   & $\fullcirc$                       &                                   &                                   &                                   &                                   &                                   &                                   &                                   & $\fullcirc$                       &             &             & $\fullcirc$ & Action deactivates trigger via a physical medium.         \\ \hline
+        \end{tabular}
+        % \end{scriptsize}
+    }
+    % \endgroup
+    % \captionsetup{font=footnotesize}
+    \label{tbl:event_interference}
+\end{table*}
+
+\begin{table*}[h]
+    \captionsetup{font=footnotesize}
+    \caption{Rule conflicts. }
+    \centering
+    % \begin{scriptsize}
+
+    \resizebox{\linewidth}{!}{
+        % \begin{tabular}{l|l|l|l|l|l|l|l}
+        \begin{tabular}{l|l|l|l|l|l|l|l|l}
+            % \begin{tabular}{p{2.15cm}|p{0.4cm}|p{1.25cm}|p{1.05cm}|p{0.7cm}|p{0.6cm}|p{0.9cm}|p{5.8cm}|p{0.8cm}}
+            \hline
+            \multirow{2}{*}{\textbf{Rule Conflicts} }                          & \multirow{2}{*}{\textbf{ID}}                    & \multicolumn{2}{c|}{\textbf{Trigger}}                         & \multirow{2}{*}{\textbf{Action} }               & \multirow{2}{*}{\textbf{Chain}}              & \multirow{2}{*}{\textbf{Auxiliary}}                                                                               & \multirow{2}{*}{\textbf{Description}}                                                                & \multirow{2}{*}{\textbf{Ranking}} \\ \cline{3-4}
+            &                     & \textbf{Deterministic}                         &        \textbf{Conditional}        &         &                                                  &                           &\\ \hline
+            \hline
+            \multirow{2}{*}{\makecell[c]{Duplication Action}} & \multirow{2}{*}{\textbf{C.1}} & $\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$ & \multirow{2}{*}{$\mathbb{TP}$} & \multirow{2}{*}{$\mathbb{AE}$} &                             &                                                                                                  & \multirow{2}{*}{\makecell[l]{The same actions are repeated within a short period or                    \\occurs across all situations.}}                                     & \multirow{2}{*}{Medium}                                                                                                                                                                 \\ \cline{3-3} &                                         & $\mathbb{TU}\dag$                                 &                        &    &  &  &   & \\ \hline
+            Contradictory Action                              & \textbf{C.2}                      & $\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$ & $\mathbb{TP}$ & $\mathbb{AM}$,$\mathbb{AO}$                  &             &                                                                                                  & The contradict actions are performed within a short period.                         & High             \\ \hline
+            Accumulation Impact                               & \textbf{C.3}                      & $\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$ &  $\mathbb{TP}$& $\mathbb{AA}$                            &                 &                                                                                                  & Different actions lead to physical effects accumulation.                            & High             \\ \hline
+            Reduction Impact                                  & \textbf{C.4}                      & $\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$ & $\mathbb{TP}$&  $\mathbb{AR}$                          &                   &                                                                                                  & Different actions lead to the reduction of physical effects.                        & Low              \\ \hline
+            Force Action                                      & \textbf{C.5}                      & $\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$ & $\mathbb{TP}$&    $\mathbb{AF}$                        &                   &                                                                                                  & Action $A_i$ force the execution of action $A_j$.                                   & Medium          \\ \hline
+            Block Action                                      & \textbf{C.6}                      & $\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$ & $\mathbb{TP}$&    $\mathbb{AB}$                       &                    &                                                                                                  & Action $A_i$ block the execution of action $A_j$.                                   & Low              \\ \hline
+            Disorder Action                                   & \textbf{C.7}                  &                                   &      $\mathbb{TD},\mathbb{TU},\mathbb{TP}$        & $\mathbb{AD}$                        &                   &                                                                                                  & Actions are executed in an incorrect or unintended order.                           & Low              \\ \hline
+                Chain Enable                                      & \textbf{C.8\ddag}                 & $\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$ &  $\mathbb{TP}$   &                           & $\mathbb{CE}$,$\mathbb{PE}^{\S}$ &                                                                                                  & $R_i$ enable $R_j$ through a cyber enable or a physical enable.                     & Medium          \\ \hline
+            Chain Loop                                        & \textbf{C.9\dag}                  & $\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$ &  $\mathbb{TP}$      &                        & $\mathbb{CE}$,$\mathbb{PE}^{\S}$ & $R_1\circlearrowleft R_n$ & Two or more rules form a circular loop.                                             & Medium             \\ \hline
+            Chain Disable                                     & \textbf{C.10\ddag}                & $\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$ &   $\mathbb{TP}$   &                          & $\mathbb{CD}$,$\mathbb{PD}^{\S}$ &                                                                                                  & $R_i$ disable $R_j$ through a cyber disable or a physical disable.                  & Low              \\ \hline
+        \end{tabular}
+
+    }
+    % \end{scriptsize}
+
+    \flushleft
+            {Note: $R$ represents a \textit{rule}; $R_1\circlearrowleft R_n$ denotes \textit{loop} (i.e., $R_1\!\!\rightarrow\!\!\cdots\!\!\rightarrow\!\!R_n\!\!\rightarrow\!\!R_1$); \dag denotes multiple-rule analysis, others are pairwise only; \ddag indicates that a conflict is confirmed only if the action carries a medium or higher risk level; \S indicates a possible deterministic conflict caused by physical influences.}
+
+    % \captionsetup{font=footnotesize}
+    \label{tbl:rule_conflict}
+    \vspace{-3mm}
+\end{table*}
+
+% \begin{table*}[t]
+%     \captionsetup{font=footnotesize}
+%     \caption{Rule conflicts. Let $R_i= <E_{T_i}, E_{A_i}>$ represents rule
+%         $R_i$ with trigger $T_i$ and action $A_i$ respectively. H
+% denotes \textit{High}, D denotes
+%     \textit{Depends}, L denotes \textit{Low}.}
+%     \centering
+%     \begin{scriptsize}
+%
+%         % \begin{tabular}{l|l|l|l|l|l|l|l}
+%         \begin{tabular}{p{2.2cm}|p{0.45cm}|p{1.0cm}|p{0.7cm}|p{0.6cm}|p{0.8cm}}
+%             \hline \textbf{Rule Conflicts} & \textbf{ID} &
+% \textbf{Trigger} & \textbf{Action} & \textbf{Chain} &
+% \textbf{Ranking}\\ \hline
+%         \hline
+%         \multirow{2}{*}{\makecell[c]{Duplication Action}} &
+% \multirow{2}{*}{\textbf{C.1}} &
+% [$\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$]  &
+% \multirow{2}{*}{$\mathbb{AE}$} & & \multirow{2}{*}{D}\\ \cline{3-3}
+%             &  & [$\mathbb{TU}$] & & &\\ \hline
+%         Contradictory Action & \textbf{C.2} &
+% [$\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$] &
+% $\mathbb{AM}$,$\mathbb{AO}$ & & H\\ \hline
+%             Accumulation Impact & \textbf{C.3} &
+% [$\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$] & $\mathbb{AA}$ & & H\\ \hline
+%         Reduction Impact & \textbf{C.4} &
+% [$\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$] & $\mathbb{AR}$ & & L\\ \hline
+%             Force Action & \textbf{C.5} &
+% [$\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$] & $\mathbb{AF}$ & & D\\ \hline
+%             Block Action & \textbf{C.6} &
+% [$\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$] & $\mathbb{AB}$ & & L\\ \hline
+%         Disorder Action &\textbf{C.7} &   & $\mathbb{AD}$ & & L\\ \hline
+%         Chain Enable &\textbf{C.8} &
+% [$\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$] & & & D\\ \hline
+%         Chain Loop &\textbf{C.9} &
+% [$\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$] &
+% $\mathbb{CE}$,$\mathbb{PE}$ & & H\\ \hline
+%         Chain Disable &\textbf{C.10} &
+% [$\mathbb{TE}$,$\mathbb{TC}$,$\mathbb{TI}$] & &
+% $\mathbb{CD}$,$\mathbb{PD}$ &  L\\ \hline \end{tabular}
+%
+%     \end{scriptsize}
+%     % \captionsetup{font=footnotesize}
+%     \label{tbl:rule_conf}
+% \end{table*}
+
+% \noindent \textbf{Trigger Interference.} The triggers of multiple
+% rules can interact in ways that lead to overlapping conditions,
+% unnecessary redundancy, or comprehensive coverage of all possible cases.
+%
+% \begin{itemize}[left=0pt]
+%
+%     \item \textit{Trigger Equal} ($\mathbb{TE}$). Two triggers are
+%         logically equal and occur simultaneously.
+%
+%     \item \textit{Trigger Contain} ($\mathbb{TC}$). One trigger
+%         logically contains the other during the same time period.
+%
+%     \item \textit{Trigger Intersection} ($\mathbb{TI}$). Two triggers
+%         partially overlap in logic and time.
+%
+%     \item \textit{Trigger Universal} ($\mathbb{TU}$). The triggers
+%         collectively form a universal set, covering all possible conditions.
+%
+% \end{itemize}
+%
+% \noindent \textbf{Action Interference.} An action from one rule
+% directly or indirectly modifies, duplicates, or negates the effect of
+% another rule's action, resulting in undesirable or unintended outcomes.
+%
+% \begin{itemize}[left=0pt]
+%     \item \textit{Action Equal} ($\mathbb{AE}$). Two actions share a
+%         logically equal relation and occur within the same period.
+%
+%     \item \textit{Action Mutex} ($\mathbb{AM}$). Two actions are
+%         logically disjoint within a short period.
+%
+%     \item \textit{Action Opposite} ($\mathbb{AO}$). Two actions are
+%         logical opposites and occur in the same period.
+%
+%     \item \textit{Action Accumulate} ($\mathbb{AA}$). Actions produce
+%         cumulative physical effects in a shared environment.
+%
+%     \item \textit{Action Reduce} ($\mathbb{AR}$). Actions diminish
+%         each other's physical effects in a nearby context.
+%
+%     \item \textit{Action Force} ($\mathbb{AF}$). An action forces
+%         the execution of another.
+%
+%     \item \textit{Action Block} ($\mathbb{AB}$). One action blocks or
+%         prevents another.
+%
+%     \item \textit{Action Disorder} ($\mathbb{AD}$). Improper
+%         sequencing causes actions to execute in the wrong order.
+%
+% \end{itemize}
+%
+% \noindent \textbf{Chain Interference.} An action can enable or
+% disable a trigger in another rule through cyber channel or physical medium.
+%
+% \begin{itemize}[left=0pt]
+%     \item \textit{Cyber Enable} ($\mathbb{CE}$). One action activates
+%         another trigger through a cyber channel.
+%
+%     \item \textit{Cyber Disable} ($\mathbb{CD}$). One action
+%         deactivates another trigger via a cyber channel.
+%
+%     \item \textit{Physical Enable} ($\mathbb{PE}$). One action
+%         activates another trigger through a physical medium.
+%
+%     \item \textit{Physical Disable} ($\mathbb{PD}$). One action
+%         deactivates another trigger via a physical medium.
+%
+% \end{itemize}
+
+\subsection{Atomic Event}
+
+In an IoT environment, an atomic event is the most basic and indivisible component of an event condition. It represents an interaction between a connected device and either the physical environment or a user-issued command. An atomic event is defined as a single logical predicate comprising a device type, one of its attributes, and a constraint or target value applied to that attribute. For example, \textit{sensor.temperature$>70^{\circ}$F} is an atomic event that represents the condition where the temperature measured by the sensor exceeds $70^{\circ}F$. Each atomic event evaluates to either true or false based on the device's current state at a given moment.
+
+Atomic events form the foundation for all IoT events, which are generally classified into two types: \textit{trigger events} and \textit{action events}. A trigger event represents a condition or change in state that initiates a system response. It is typically expressed in disjunctive normal form (DNF), which is a logical structure consisting of multiple conjunctions (ANDs) of atomic events combined using disjunctions (ORs). For instance, a trigger event ``the door is closed and the lock is locked'' can be represented as a conjunction of two atomic events: \textit{door.door == closed} AND \textit{lock.lock == locked}. In contrast, an action event specifies a command to be executed and generally consists of a single atomic event. For example, {\em light.on()} can be denoted by atomic event \textit{light.switch = on}.
+
+Let $i$ be a device's unique identifier, $d_i$ denote its device type (e.g., heater, lock), and $l_i$ represent its physical location. Let $t=\langle t_b, t_e\rangle$ denote the time interval of an event, where $t_b$ is the begin time and $t_e$ is the end time. An atomic event is defined as $e_{i, c}^{t, \phi}=\langle i, c, t, \phi \rangle$, representing a basic, indivisible condition involving device $i$ over the time interval time $t$. Here, $c \in \{T,A\}$ denotes the type of rule component, indicating whether the event is a trigger $T$ or an action $A$, and $\phi$ is a Boolean predicate describing a device state or command (e.g., temperature${>70^\circ}F$). We adopt DNF to represent both trigger and action events. In DNF, a logical function $f$ is defined as $f\bigl(\dots\bigr) = \bigvee\nolimits_{k}\,\Bigl(\,\bigwedge\nolimits_{j}\psi_{k,j}\Bigr)$, where each $\psi_{k,j}$ is an atomic event. Based on this formulation, a rule $R$ is defined as $R=\langle E_T, E_A\rangle$, where $E_T = f\Bigl(e_{i, T}^{t, \phi_i}, e_{i+1, T}^{t,\phi_{i+1}}, \dots, e_{m, T}^{t,\phi_m}\Bigr)$ represents the trigger event, composed of a logical formula over $m-i+1$ atomic events, $E_A = e_{j, A}^{t,\phi_j}$ represents the action event, typically consisting of a single atomic event.
+
+\subsection{Event Relation}
+There are four primary types of real-world event relations: \textit{coreference}, \textit{temporal}, \textit{causal}, and \textit{subevent}, which are identified in language models to capture the relationships between events in text~\cite{chen2024improving}. These relations can be effectively applied to IoT systems. Both language models and IoT systems deal with events: what happened, when, and in what sequence. However, in IoT, an event is not only a small component of other events but can also have relationships such as equivalence, opposition, or other logical connections to other events. Therefore, we extend the concept of \textit{subevent} relations to include broader \textit{logical} relations.
+
+Given two rules $R_i$ and $R_{i'}$, each rule consists of a set of trigger events and action events. The complete set of events in a rule is denoted as $E\bigl(R\bigr)=E\bigl(T\bigr)\cup E\bigl(A\bigr)$, where $E\bigl(T\bigr)$ and $E\bigl(A\bigr)$ represent the trigger and action events, respectively. For any pair of atomic events $e_{i, c}^{t, \phi}\in E\bigl(R_i\bigr)$ and $e_{i', c'}^{t', \phi'} \in E\bigl(R_{i'}\bigr)$, their relationship is defined by a 4-tuple: $$\rho\bigl(e_{i, c}^{t, \phi},e_{i', c'}^{t', \phi'}\bigr)=\langle L,M,S,F\rangle$$ Here, $L$ denotes the logical relation, $M$ represents the temporal relation, $S$ captures the causal relation, and $F$ indicates coreference. We assess the logical relation between two atomic events by comparing their device types, rule components, and Boolean predicates. Temporal relations are determined by ordering their start and end timestamps according to Allen's interval algebra \cite{allen1983maintaining}, which provides a complete set of interval-based relations. Causal relations capture how one event (the cause) contributes to another (the effect). In linguistics, a coreference relation links two or more expressions that denote the same entity. We adapt this idea to IoT systems by defining a coreference relation between two atomic events when they affect the same physical interaction channel. Since each device can be associated with one or more channels, and the effect of a shared channel may vary for devices in different locations, coreference must account for both channel identity and spatial context. In Table~\ref{tbl:event_relation}, we summarize 18 types of event relations with full descriptions and the equations for calculation.
+
+% \noindent\textbf{Logical Relation.} We evaluate the logical relation
+% $L(e_{i, c}^{t, \phi},e_{j, c'}^{t', \phi'})$ between two atomic
+% events by comparing their device types and Boolean predicates,
+% provided they belong to the same rule component (i.e., $c=c'$). When both
+% atomic events refer to the same device type (i.e., $d_i=d_j$), the
+% comparison is performed on their associated predicates $\phi$ and
+% $\phi'$. If the predicates are logically equivalent (i.e.,
+% $\phi\equiv\phi'$), the relation is classified as \textit{Equal
+% (LE)}. If $\phi$ is a proper subset of $\phi'$(i.e.,
+% $\phi\subset\phi'$) but not equivalent, the relation is considered as
+% \textit{Contain (LC)}.When the predicates have a non-empty
+% intersection (i.e., $\phi\cap\phi'\neq\varnothing$) and neither is a
+% subset of the other, the relation is identified as
+% \textit{Intersection (LI)}. In all of these cases: \textit{Equal},
+% \textit{Contain}, and \textit{Intersection}, the relationships are
+% said to \textit{Overlap (LO)}. If the predicates are disjoint (i.e.,
+% $\phi\cap\phi'=\varnothing$) and their union does not span the entire
+% domain (i.e., $\phi\cup\phi'\neq\mathcal{U}$), the relation is
+% classified as \textit{Disjoint (LD)}. Additionally, if one predicate
+% is the logical negation of the other (i.e., $d_i\neq d_j$), the
+% relation is \textit{Opposite (LO)}. In contrast, if the atomic events
+% reference different device types (i.e., $d_i\neq d_j$), the relation
+% is considered \textit{Independent (LT)}.
+% %Collectively, these classifications form the set of logical
+% % relations $\mathcal{L}=\{LE,LC,LI,LD,LO,LT\}$.
+%
+% \noindent\textbf{Temporal Relation.} The temporal relation  $M(e_{i,
+% c}^{t, \phi},e_{j, c'}^{t', \phi'})$ between
+% two atomic events describes how they are ordered in time, based on
+% their begin and end timestamps. This relation is defined using
+% Allen's interval algebra~\cite{allen1983maintaining}, which provides
+% a comprehensive framework for reasoning about temporal intervals. If
+% one event occurs entirely before the other event (i.e.,
+% $t_e<t'_b$), the relation is classified as \textit{Precede (TP)}.
+% When one event ends exactly as the other begins (i.e., $t_e=t'_b$),
+% the relation is referred to as \textit{Meet (TM)}. If one event
+% starts before and ends during the other (i.e.,
+% $t_b<t'_b<t_e<t'_e$), they are said to \textit{Overlap (TO)}.
+% When one event completely contains the duration of the other (i.e.,
+% $t_b<t'_b\text{ and }t_e>t'_e$), the relation is \textit{Contain
+% (TC)}. If both events begin at the same time but end differently
+% (i.e., $t_b=t'_b\text{ and }t_e\neq t'_e$), the relation is
+% \textit{Start (TS)}; conversely, if they end at the same time but
+% begin differently (i.e., $t_b\neq t'_b\text{ and }t_e=t'_e$), the
+% relation is \textit{Finish (TF)}. Finally, if both events have
+% identical begin and end time (i.e., $t_b=t'_b\text{ and
+% }t_e=t'_e$ ), the relation is defined as \textit{Equal (TE)}.
+% %Therefore, the set of possible temporal relations is defined as
+% % $\mathcal{M}=\{TP,TM,TO,TC,TS,TF,TE\}$.
+%
+% \noindent\textbf{Causal Relation.} This relation $S(e_{i, c}^{t,
+% \phi},e_{j, c'}^{t', \phi'})$ captures how one
+% event (the cause) contributes to the occurrence of the other event
+% (the effect). Causal relations between events can be classified into
+% two distinct types based on the nature of their dependency. The first
+% type, referred to as \textit{Cause (CC)}, describes a scenario where
+% event $e_{i, c}^{t, \phi}$ directly or indirectly generates or
+% influences event
+% $e_{j, c'}^{t', \phi'}$, establishing a cause-effect relationship
+% (i.e., $e_{i, c}^{t, \phi}
+% \rightarrow e_{j, c'}^{t', \phi'}$). The second type, known as
+% \textit{Precondition
+% (CP)}, represents a situation where event $e_{i, c}^{t, \phi}$ must
+% occur in order
+% for event $e_{j, c'}^{t', \phi'}$ to become possible, indicating that
+% $e_{i, c}^{t, \phi}$ serves as a
+% necessary prerequisite for $e_{j, c'}^{t', \phi'}$ (i.e., $e_{i,
+% c}^{t, \phi} \Rightarrow e_{j, c'}^{t', \phi'}$).
+% % Together, these two categories define the set of possible causal
+% % relations as $\mathcal{S}=\{CC, CP\}$.
+%
+% \noindent\textbf{Coreference Relation.} In linguistics, a coreference
+% relation refers to two or more expressions that refer to the same
+% underlying entity. This concept can be extended to IoT systems, where
+% two atomic events are said to exhibit a coreference relation if they
+% influence the same physical channel of interaction. Formally, we
+% associate each device type $d$ with one or more physical channels via
+% a mapping function $P(d)$, which assigns to each device its
+% corresponding set of physical channels $h$. Let $\Delta(h,l_i,l_j)$
+% represent the directional influence of a shared physical channel $h$
+% between two devices located at positions $l_i$ and $l_j$. Given two
+% atomic events $e_{i, c}^{t, \phi}$ and $e_{j, c'}^{t', \phi'}$, the
+% coreference relation between them is denoted as $F(e_{i, c}^{t,
+% \phi},e_{j, c'}^{t', \phi'})$. If both events influence the same
+% physical channel and act in the same direction (i.e., $P(d_i)\cap
+% P(d_j)=\{h\}\text{ and }\Delta(h,l_i,l_j)>0$), the relation is
+% defined as \textit{Same (RS)}. Conversely, if they influence the same
+% physical channel but in opposite directions (i.e., $P(d_i)\cap
+% P(d_j)=\{h\}\text{ and }\Delta(h,l_i,l_j)<0$), the relation is
+% defined as \textit{Opposite (RO)}.
+% %These two cases together define the set of coreference relations as
+% % $\mathcal{F}=\{RS, RO\}$.
+% %
+
+\subsection{Event Interference}
+\label{sub-sec-inter}
+
+Event interferences occur when interactions between events result in negative outcomes, such as functional inconsistencies or safety risks. These interferences are highly context-dependent, shaped by specific devices, scenarios, and the timing of occurrences. Interactions between events can lead to various types of interferences with differing severity. Consequently, the same set of events may function without conflict in one scenario but cause significant issues in another, emphasizing the importance of context-aware approaches to accurately identify and manage these interferences.
+
+Let $E_i$ and $E_j$ each be either a trigger event $E_T$ or an action event $E_A$. To capture how two events may interfere, we define an event interference function: $$\tau\Bigl(E_i, E_j\Bigr) = \Bigl\{\langle L,M,S,F\rangle\in \mathcal{L}\times\mathcal{M}\times\mathcal{S}\times\mathcal{F}\Bigr\}$$ Here, $\mathcal{L}$, $\mathcal{M}$, $\mathcal{S}$, $\mathcal{F}$ respectively denote the sets of logical, temporal, causal, and coreference relations.
+
+Building on the relations between trigger and action events, we distinguish three main relation types: \textit{Trigger-Trigger}, \textit{Action-Action}, and \textit{Action-Trigger}. For each relation type, we account for both device functionality and usage context to systematically enumerate all possible interferences. To ensure coverage and completeness, we also draw on taxonomies from prior literature. This process yields three interference categories: \textit{Trigger Interference}, \textit{Action Interference}, and \textit{Chain Interference}.  
+
+Trigger Interference arises when multiple triggers overlap, leading to redundancy or unintended coverage of all possible cases. Action Interference occurs when one action directly or indirectly alters, duplicates, or negates another action, producing undesirable outcomes. Chain Interference describes situations in which an action enables or disables another trigger whether via a cyber channel or a physical medium. Table \ref{tbl:event_interference} summarizes these categories and their defining relations. To detect an interference, at least one relation marked by black-dotted must be present in each dimension. Appendix \ref{apdx:inter} provides a detailed explanation of how to calculate each interference.
+
+% \begin{table*}[t]
+%     \captionsetup{font=footnotesize}
+%     \caption{Event interference and relations.}
+%     \centering
+%     \begin{scriptsize}
+%
+%         \begin{tabular}{p{0.8cm}|p{2.05cm}|p{0.3cm}|p{1cm}|p{1.1cm}|p{1.15cm}|p{1cm}|p{1cm}|p{5.5cm}}
+%             \hline
+%             \textbf{Groups} &
+%             \textbf{\makecell[c]{Event\\Relations}} &
+%             \textbf{ID} &
+%             \textbf{Device $d$} &
+%             \textbf{Location $l$} &
+%             \textbf{Component $c$} &
+%             \textbf{Time $t$} &
+%             \textbf{Predicate $\psi$} &
+%             \textbf{Description}
+%             \\ \hline
+%             \hline
+%             \multirow{6}{*}{\makecell[c]{Logical\\Relation}}
+%             & Logical Equal  & L$_{\text{Equl}}$   &  & & $c=c'$  &
+% &  & Two triggers logically equal, occur simultaneously. \\ \cline{2-9}
+%             & Logical Contain  & L$_{\text{Cont}}$   &  &  &  & &
+% &  Two triggers logically equal, occur simultaneously. \\ \cline{2-9}
+%             & Logical Intersection  & L$_{\text{Cont}}$   &  &  &
+% & &  &  Two triggers logically equal, occur simultaneously. \\ \cline{2-9}
+%             & Logical Disjoint  & L$_{\text{Cont}}$   &  &  &  & &
+% &  Two triggers logically equal, occur simultaneously. \\ \cline{2-9}
+%             & Logical Opposite  & L$_{\text{Cont}}$   &  &  &  & &
+% &  Two triggers logically equal, occur simultaneously. \\ \cline{2-9}
+%             & Logical Independent  & L$_{\text{Cont}}$   &  &  &  &
+% &  &  Two triggers logically equal, occur simultaneously.
+%             \\ \hline
+%         \end{tabular}
+%     \end{scriptsize}
+%     % \captionsetup{font=footnotesize}
+%     \label{tbl:event_conf}
+% \end{table*}
+
+\subsection{Rule Conflicts}
+\label{sub-sec-conf}
+
+The primary sources of rule conflicts are action and chain interferences, with trigger interferences playing an auxiliary role. When a rule conflict always occurs whenever the rules are active, it is classified as \textit{deterministic}; otherwise, it is classified as \textit{conditional}. For any set of two or more rules, we compute each type of interference: trigger, action, and chain, then match these results against the entries in Table~\ref{tbl:rule_conflict} to identify the specific conflict. We also check whether the rules form a loop to detect \textit{Chain Loop} conflict. Each conflict identified in this way represents a violation of \textit{rule properties}.
+
+\noindent\underline{Duplication Action} conflict occurs when multiple rules trigger the same action within a short period of time, leading to inefficiencies, resource wastage, or harmful cumulative effects. For instance, in healthcare, duplicate actions could result in medication overdoses, posing serious health risks. Similarly, in agriculture, duplicate actions in irrigation systems might cause overwatering, leading to soil degradation, or excessive fertilizer application, which could harm crops.
+
+\noindent\underline{Contradictory Action} conflict arises when two or more actions are inherently incompatible, such as being opposite or mutually exclusive, making coexistence impossible. For example, setting a thermostat to both 70$^{\circ}$F and 80$^{\circ}$F simultaneously is not feasible; turning a light on and off at the same time results in a conflict.
+
+\noindent\underline{Accumulation Impact} conflict arises when multiple actions have a cumulative effect that amplifies the physical impact on the same environment over time, leading to unintended outcomes. For example, activating both a heater and a fireplace simultaneously may cause the temperature to rise quickly, leading to overheating or even a fire hazard.
+
+\noindent\underline{Reduction Impact} conflict occurs when two or more actions interact in a way that diminishes the overall physical impact on the same environment. For example, in winter, if one rule activates a heater and another opens a window, the combined effect may reduce the room's ability to heat effectively, leading to wasted energy and inefficiency.
+
+\noindent\underline{Force Action} conflict occurs when one action forces the execution of another, leading to unintended outcomes. For example, a sprinkler operates through a valve. If the valve switches from off to on while the sprinkler is already on, it will be forced to spray water regardless of the intended state or conditions, potentially leading to unintended water usage.
+
+\noindent\underline{Block Action} conflict occurs when one action prevents or blocks the execution of another action, typically due to causal or physical constraints. For example, in a lighting system, if one rule cuts power by turning off the outlet, another rule attempting to turn the light on will be blocked because the power is no longer available; in a security system, if one rule locks a door, another rule trying to open the door may be blocked by the lock mechanism.
+
+\noindent\underline{Disorder Action} conflict refers to a situation where actions are performed out of the expected or correct order, disrupting the intended flow or process and often causing inefficiency or malfunction. For example, in an irrigation system, if the system is set to water plants before the soil moisture level is checked, it could lead to over-watering or ineffective watering; in a security system, if a rule to lock a door is executed before the door has fully closed, the locking action may fail or cause damage.
+
+\noindent\underline{Chain Enable} conflict occurs when one rule activates another, resulting in an unintended or conflicting outcome. This type of conflict occurs when the action executed by the second rule interacts with the system in a way that leads to unsafe consequences. For instance, if the second rule turns on a faucet, potentially causing a flood, a chain enable conflict is triggered, creating a hazardous condition.
+
+\noindent\underline{Chain Loop} conflict arises when a sequence of rules triggers a cyclical chain of actions, leading to a continuous, repetitive loop. This type of conflict can cause inefficiencies, system malfunctions, or unsafe conditions, as the ongoing loop may drain resources and overload the system.
+
+\noindent\underline{Chain Disable} conflict occurs when the activation of one rule disables another rule. This type of conflict arises when the disabled rule is crucial for maintaining safety or proper functioning, and its deactivation leaves the system vulnerable to failure. For example, if the second rule is to trigger the fire alarm, but it is disabled by the first rule, then in the event of a fire, it puts the user at significant risk.

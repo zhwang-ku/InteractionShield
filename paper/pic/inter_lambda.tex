@@ -1,0 +1,346 @@
+\pgfplotsset{
+    width=12cm,
+    height=4cm,
+    xlabel style={
+        yshift=2mm,
+        font=\scriptsize
+    },
+    ylabel style={
+        yshift=-2mm,
+        font=\scriptsize
+    },
+    tick label style={font=\scriptsize},
+    title style={font=\scriptsize},
+    every axis plot/.append style={
+        line width=1pt
+    },
+    xtick distance=5,
+    xmin=8,
+    xmax=48,
+}
+\begin{tikzpicture}
+    \def\vertsep{5mm}
+
+    \begin{axis}[
+            xlabel=\# Rules,
+            ylabel=$\Delta$ Penalty,
+            name=plot_a,
+            legend style={at={(0.02,0.98)}, anchor=north west}
+        ]
+        \pgfmathsetmacro{\marker}{\markers[0]}
+        \pgfmathsetmacro{\adjust}{\scales[0]}
+        \pgfmathsetmacro{\coloura}{\colours[0]}
+        \pgfmathsetmacro{\colourb}{\colours[1]}
+
+        \pgfplotstableread{
+            x       y
+            9.258500        3.559500
+            18.735000       6.899667
+            28.035000       10.739708
+            37.037000       14.622667
+            46.419500       17.050208
+        }\penalties
+
+        \addplot[only marks, \coloura, mark=\marker, mark options={ solid, fill=\coloura, scale=\adjust } ] table[x=x, y=y] {\penalties};
+
+        \pgfplotstableread{
+            x       y
+            9.258500        3.592610
+            9.633864        3.733216
+            10.009227       3.873823
+            10.384591       4.014429
+            10.759955       4.155035
+            11.135318       4.295642
+            11.510682       4.436248
+            11.886045       4.576854
+            12.261409       4.717461
+            12.636773       4.858067
+            13.012136       4.998674
+            13.387500       5.139280
+            13.762864       5.279886
+            14.138227       5.420493
+            14.513591       5.561099
+            14.888955       5.701705
+            15.264318       5.842312
+            15.639682       5.982918
+            16.015045       6.123524
+            16.390409       6.264131
+            16.765773       6.404737
+            17.141136       6.545343
+            17.516500       6.685950
+            17.891864       6.826556
+            18.267227       6.967162
+            18.642591       7.107769
+            19.017955       7.248375
+            19.393318       7.388981
+            19.768682       7.529588
+            20.144045       7.670194
+            20.519409       7.810800
+            20.894773       7.951407
+            21.270136       8.092013
+            21.645500       8.232619
+            22.020864       8.373226
+            22.396227       8.513832
+            22.771591       8.654438
+            23.146955       8.795045
+            23.522318       8.935651
+            23.897682       9.076257
+            24.273045       9.216864
+            24.648409       9.357470
+            25.023773       9.498076
+            25.399136       9.638683
+            25.774500       9.779289
+            26.149864       9.919895
+            26.525227       10.060502
+            26.900591       10.201108
+            27.275955       10.341714
+            27.651318       10.482321
+            28.026682       10.622927
+            28.402045       10.763533
+            28.777409       10.904140
+            29.152773       11.044746
+            29.528136       11.185352
+            29.903500       11.325959
+            30.278864       11.466565
+            30.654227       11.607172
+            31.029591       11.747778
+            31.404955       11.888384
+            31.780318       12.028991
+            32.155682       12.169597
+            32.531045       12.310203
+            32.906409       12.450810
+            33.281773       12.591416
+            33.657136       12.732022
+            34.032500       12.872629
+            34.407864       13.013235
+            34.783227       13.153841
+            35.158591       13.294448
+            35.533955       13.435054
+            35.909318       13.575660
+            36.284682       13.716267
+            36.660045       13.856873
+            37.035409       13.997479
+            37.410773       14.138086
+            37.786136       14.278692
+            38.161500       14.419298
+            38.536864       14.559905
+            38.912227       14.700511
+            39.287591       14.841117
+            39.662955       14.981724
+            40.038318       15.122330
+            40.413682       15.262936
+            40.789045       15.403543
+            41.164409       15.544149
+            41.539773       15.684755
+            41.915136       15.825362
+            42.290500       15.965968
+            42.665864       16.106574
+            43.041227       16.247181
+            43.416591       16.387787
+            43.791955       16.528393
+            44.167318       16.669000
+            44.542682       16.809606
+            44.918045       16.950212
+            45.293409       17.090819
+            45.668773       17.231425
+            46.044136       17.372031
+            46.419500       17.512638
+        }\curve
+        \addplot[\colourb ] table[x=x, y=y] {\curve} node[pos=0.5, sloped, below] {\sffamily\scriptsize{$\lambda(N) = 0.37\times N+0.12$}};
+
+        \legend{\sffamily\tiny{Observed Data}, \sffamily\tiny{Fitted Curve}}
+    \end{axis}
+
+\end{tikzpicture}
+
+% \def\datas{{
+%         {{0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.07,0.07,0.10,0.10,0.17,0.17,0.19,0.19,0.25,0.25,0.28,0.28,0.28,0.28,0.31,0.31},{0.00,0.00,0.00,0.00,0.05,0.05,0.07,0.07,0.12,0.12,0.13,0.13,0.19,0.19,0.20,0.20,0.22,0.22,0.25,0.25}},{{0.77,0.77,0.78,0.78,0.82,0.82,0.84,0.84,0.89,0.89,0.90,0.90,0.92,0.92,0.92,0.92,0.93,0.93,0.94,0.94},{0.70,0.70,0.71,0.71,0.76,0.76,0.79,0.79,0.86,0.86,0.87,0.87,0.87,0.87,0.88,0.88,0.90,0.90,0.90,0.90},{0.68,0.68,0.69,0.69,0.77,0.77,0.80,0.80,0.84,0.84,0.84,0.84,0.88,0.88,0.88,0.88,0.89,0.89,0.90,0.90},{0.63,0.63,0.64,0.64,0.71,0.71,0.74,0.74,0.79,0.79,0.80,0.80,0.82,0.82,0.83,0.83,0.83,0.83,0.84,0.84},{0.60,0.60,0.60,0.60,0.68,0.68,0.71,0.71,0.76,0.76,0.77,0.77,0.81,0.81,0.81,0.81,0.82,0.82,0.83,0.83}}
+% }}
+%
+% \pgfplotsset{
+%     width=20cm,
+%     height=5cm,
+%     xmin=0-0.2,
+%     xmax=9.5+0.2,
+% }
+% \begin{tikzpicture}
+%     \def\vertsep{5mm}
+%
+%     % (a)
+%     \begin{axis}[
+%             xtick=\empty,
+%             xticklabels=\empty,
+%             ylabel={\shortstack{Remaining\\penalty}},
+%             title=(a),
+%             name=plot_a,
+%         ]
+%         \foreach \i in {0,...,4}{
+%             \pgfmathsetmacro{\colour}{\colours[\i]}
+%             \pgfmathsetmacro{\marker}{\markers[\i]}
+%             \pgfmathsetmacro{\adjust}{\scales[\i]}
+%             \pgfmathsetmacro{\ya}{\datas[0][\i][0]}
+%             \pgfmathsetmacro{\yb}{\datas[0][\i][1]}
+%             \pgfmathsetmacro{\yc}{\datas[0][\i][2]}
+%             \pgfmathsetmacro{\yd}{\datas[0][\i][3]}
+%             \pgfmathsetmacro{\ye}{\datas[0][\i][4]}
+%             \pgfmathsetmacro{\yf}{\datas[0][\i][5]}
+%             \pgfmathsetmacro{\yg}{\datas[0][\i][6]}
+%             \pgfmathsetmacro{\yh}{\datas[0][\i][7]}
+%             \pgfmathsetmacro{\yi}{\datas[0][\i][8]}
+%             \pgfmathsetmacro{\yj}{\datas[0][\i][9]}
+%             \pgfmathsetmacro{\yk}{\datas[0][\i][10]}
+%             \pgfmathsetmacro{\yl}{\datas[0][\i][11]}
+%             \pgfmathsetmacro{\ym}{\datas[0][\i][12]}
+%             \pgfmathsetmacro{\yn}{\datas[0][\i][13]}
+%             \pgfmathsetmacro{\yo}{\datas[0][\i][14]}
+%             \pgfmathsetmacro{\yp}{\datas[0][\i][15]}
+%             \pgfmathsetmacro{\yq}{\datas[0][\i][16]}
+%             \pgfmathsetmacro{\yr}{\datas[0][\i][17]}
+%             \pgfmathsetmacro{\ys}{\datas[0][\i][18]}
+%             \pgfmathsetmacro{\yt}{\datas[0][\i][19]}
+%             \edef\temp{
+%                 \noexpand
+%                 \addplot[
+%                     \colour,
+%                     mark=\marker,
+%                     mark options={
+%                         solid,
+%                         fill=\colour,
+%                         scale=\adjust
+%                     }
+%                 ] coordinates {
+%                     (0,  \ya)
+%                     (0.5,\yb)
+%                     (1,  \yc)
+%                     (1.5,\yd)
+%                     (2,  \ye)
+%                     (2.5,\yf)
+%                     (3,  \yg)
+%                     (3.5,\yh)
+%                     (4,  \yi)
+%                     (4.5,\yj)
+%                     (5,  \yk)
+%                     (5.5,\yl)
+%                     (6,  \ym)
+%                     (6.5,\yn)
+%                     (7,  \yo)
+%                     (7.5,\yp)
+%                     (8,  \yq)
+%                     (8.5,\yr)
+%                     (9,  \ys)
+%                     (9.5,\yt)
+%                 };
+%             }
+%             \temp
+%         }
+%
+%         \legend{
+%             5 apps,
+%             10 apps,
+%             15 apps,
+%             20 apps,
+%             25 apps,
+%         }
+%     \end{axis}
+%
+%     % (b)
+%     \begin{axis}
+%         [
+%             at={
+%                 ($(plot_a.south)+(0,-\vertsep)$)
+%             },
+%             anchor=north,
+%             xlabel style={
+%                 name=xlabel_b
+%             },
+%             xtick={
+%                 0,
+%                 0.5,
+%                 1,
+%                 1.5,
+%                 2,
+%                 2.5,
+%                 3,
+%                 3.5,
+%                 4,
+%                 4.5,
+%                 5,
+%                 5.5,
+%                 6,
+%                 6.5,
+%                 7,
+%                 7.5,
+%                 8,
+%                 8.5,
+%                 9,
+%                 9.5
+%             },
+%             xlabel=$\lambda$,
+%             ylabel={\shortstack{\# Rules \\remaining}},
+%             title=(b),
+%             name=plot_b,
+%         ]
+%
+%         \foreach \i in {0,...,4}{
+%             \pgfmathsetmacro{\colour}{\colours[\i]}
+%             \pgfmathsetmacro{\marker}{\markers[\i]}
+%             \pgfmathsetmacro{\adjust}{\scales[\i]}
+%             \pgfmathsetmacro{\ya}{\datas[1][\i][0]}
+%             \pgfmathsetmacro{\yb}{\datas[1][\i][1]}
+%             \pgfmathsetmacro{\yc}{\datas[1][\i][2]}
+%             \pgfmathsetmacro{\yd}{\datas[1][\i][3]}
+%             \pgfmathsetmacro{\ye}{\datas[1][\i][4]}
+%             \pgfmathsetmacro{\yf}{\datas[1][\i][5]}
+%             \pgfmathsetmacro{\yg}{\datas[1][\i][6]}
+%             \pgfmathsetmacro{\yh}{\datas[1][\i][7]}
+%             \pgfmathsetmacro{\yi}{\datas[1][\i][8]}
+%             \pgfmathsetmacro{\yj}{\datas[1][\i][9]}
+%             \pgfmathsetmacro{\yk}{\datas[1][\i][10]}
+%             \pgfmathsetmacro{\yl}{\datas[1][\i][11]}
+%             \pgfmathsetmacro{\ym}{\datas[1][\i][12]}
+%             \pgfmathsetmacro{\yn}{\datas[1][\i][13]}
+%             \pgfmathsetmacro{\yo}{\datas[1][\i][14]}
+%             \pgfmathsetmacro{\yp}{\datas[1][\i][15]}
+%             \pgfmathsetmacro{\yq}{\datas[1][\i][16]}
+%             \pgfmathsetmacro{\yr}{\datas[1][\i][17]}
+%             \pgfmathsetmacro{\ys}{\datas[1][\i][18]}
+%             \pgfmathsetmacro{\yt}{\datas[1][\i][19]}
+%             \edef\temp{
+%                 \noexpand
+%                 \addplot[
+%                     \colour,
+%                     mark=\marker,
+%                     mark options={
+%                         solid,
+%                         fill=\colour,
+%                         scale=\adjust
+%                     }
+%                 ] coordinates {
+%                     (0,  \ya)
+%                     (0.5,\yb)
+%                     (1,  \yc)
+%                     (1.5,\yd)
+%                     (2,  \ye)
+%                     (2.5,\yf)
+%                     (3,  \yg)
+%                     (3.5,\yh)
+%                     (4,  \yi)
+%                     (4.5,\yj)
+%                     (5,  \yk)
+%                     (5.5,\yl)
+%                     (6,  \ym)
+%                     (6.5,\yn)
+%                     (7,  \yo)
+%                     (7.5,\yp)
+%                     (8,  \yq)
+%                     (8.5,\yr)
+%                     (9,  \ys)
+%                     (9.5,\yt)
+%                 };
+%             }
+%             \temp
+%         }
+%     \end{axis}
+%
+% \end{tikzpicture}
+%

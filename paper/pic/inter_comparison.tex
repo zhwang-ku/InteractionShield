@@ -1,0 +1,267 @@
+\def\datas{{
+        {{0.34,1.16,1.94,3.98,2.92},{2.04,7.34,13.56,16.98,16.82},{0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00}},{{1.42,6.74,6.80,5.00,5.26},{0.82,3.96,4.02,2.48,2.20},{0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00},{0.00,0.00,0.00,0.00,0.00},{4.20,6.00,4.76,4.28,4.30},{0.10,1.00,1.72,1.06,1.12},{3.00,3.70,3.68,3.18,3.16}},{{0.80,4.08,8.52,16.08,24.08},{1.40,6.84,16.36,25.96,50.52},{0.00,0.00,0.40,1.48,1.76},{0.04,0.12,0.56,1.68,1.88},{0.20,0.76,2.24,5.96,7.92},{0.24,0.52,2.96,5.60,8.52},{0.40,1.08,3.04,7.04,9.96},{0.52,2.60,7.96,12.16,17.88},{0.04,0.16,0.40,0.88,0.96},{0.92,5.04,12.64,21.80,33.36}}
+}}
+
+\def\costs{{
+        {25.46,91.10,172.28,257.23,278.98},{0.68,6.97,32.19,103.99,242.98},{0.00,0.01,0.02,0.03,0.05}
+}}
+
+% \def\papers{{
+%         "IoTSan",
+%         "IoTCom",
+%         "InteractionShield",
+% }}
+%
+% \def\legends{{
+%         "Duplication Action",
+%         "Contradictory Action",
+%         "Accumulation Impact",
+%         "Reduction Impact",
+%         "Force Action",
+%         "Block Action",
+%         "Disorder Action",
+%         "Chain Enable",
+%         "Chain Loop",
+%         "Chain Disable"
+% }}
+%
+% \def\legendbar{}
+% \foreach \i in {0,...,2}{
+%     \pgfmathsetmacro{\name}{\papers[\i]}
+%     \pgfmathsetmacro{\hatch}{\hatches[\i]}
+%     \pgfmathsetmacro{\border}{\exotics[\i]}
+%     \begingroup\edef\temp{
+%         \endgroup
+%         \noexpand\gappto\noexpand\legendbar{
+%             \noexpand \node[draw=\border,pattern=\hatch]{}; \&
+%             \noexpand \node{\name};
+%         }
+%     }
+%     \temp
+%     \gappto\legendbar{\\}
+% }
+%
+% \def\legendmat{}
+% \foreach \i in {0,...,1}{
+%     \foreach \j in {0,...,4} {
+%         \pgfmathsetmacro{\name}{\legends[\i*5+\j]}
+%         \pgfmathsetmacro{\colour}{\colours[\i*5+\j]}
+%         \begingroup\edef\temp{
+%             \endgroup
+%             \noexpand\gappto\noexpand\legendmat{
+%                 \noexpand \node[draw,fill=\colour]{}; \&
+%                 \noexpand \node{\name}; \&
+%                 \noexpand \node[draw=none,minimum width=1mm] {}; \&
+%             }
+%         }
+%         \temp
+%     }%
+%     \gappto\legendmat{\\}
+% }
+%
+\pgfplotsset{
+    width=12cm,
+    height=4cm,
+    xlabel style={
+        yshift=2mm,
+        font=\scriptsize
+    },
+    ylabel style={
+        yshift=-2mm,
+        font=\scriptsize
+    },
+    xmin=5-2,
+    xmax=25+2,
+    tick label style={font=\scriptsize},
+    title style={yshift=-1mm, font=\scriptsize}
+}
+\begin{tikzpicture}
+    \def\ybarwidth{4.2mm}
+    \def\ystackwidth{1}
+    \def\vertsep{2mm}
+
+    % (a)
+    \begin{axis}[
+            ybar=0pt,
+            bar width=\ybarwidth,
+            xtick={5, 10, 15, 20, 25},
+            xticklabels=\empty,
+            ymin=0,
+            ylabel=Time (s),
+            title=(a),
+            name=plot_a,
+        ]
+        \foreach \i in {0,...,2}{
+            \pgfmathsetmacro{\hatch}{\hatches[\i]}
+            \pgfmathsetmacro{\border}{\exotics[\i]}
+            \pgfmathsetmacro{\ya}{\costs[\i][0]}
+            \pgfmathsetmacro{\yb}{\costs[\i][1]}
+            \pgfmathsetmacro{\yc}{\costs[\i][2]}
+            \pgfmathsetmacro{\yd}{\costs[\i][3]}
+            \pgfmathsetmacro{\ye}{\costs[\i][4]}
+            \edef\temp{
+                \noexpand
+                \addplot [
+                    postaction={
+                        pattern=\hatch
+                    },
+                    pattern color=black,
+                    draw=\border
+                ] coordinates {
+                    (5,\ya)
+                    (10,\yb)
+                    (15,\yc)
+                    (20,\yd)
+                    (25,\ye)
+                };
+            }
+            \temp
+        }
+    \end{axis}
+
+    \matrix [
+        matrix of nodes,
+        anchor=north west,
+        nodes={
+            anchor=west,
+            font=\sffamily\tiny,
+            inner sep=0pt,
+            minimum width=0.2cm,
+            minimum height=0.2cm
+        },
+        column sep=1pt,
+        row sep=1pt,
+        draw,
+        % ampersand replacement=\&
+        % rounded corners
+    ] at ($(plot_a.north west) + (0.1,-0.1)$)
+    {
+        % \legendbar
+        \node[draw=red,pattern=north west lines]{}; & \node{\tiny{IoTSan}};\\
+        \node[draw=blue,pattern=crosshatch]{}; & \node{\tiny{IoTCom}};\\
+        \node[draw=brown,pattern=crosshatch dots]{}; & \node{\tiny{InteractionShield}};\\
+    };
+    % (b)
+    \begin{axis}
+        [
+            at={
+                ($(plot_a.south)+(0,-\vertsep)$)
+            },
+            anchor=north,
+            xlabel style={
+                name=xlabel_b
+            },
+            ymin=0,
+            ymax=160,
+            xtick={
+                5,
+                10,
+                15,
+                20,
+                25
+            },
+            xlabel=\# Apps,
+            ylabel=\# Conflicts,
+            title=(b),
+            name=plot_b,
+        ]
+        \foreach \k in {0,...,4}{
+            \pgfmathsetmacro{\xcoord}{5*(\k+1)}
+
+            \foreach \i in {0,...,2}{
+                \pgfmathsetmacro{\hatch}{\hatches[\i]}
+                \pgfmathsetmacro{\border}{\exotics[\i]}
+                \pgfmathsetmacro{\left}{\xcoord+\ystackwidth*(2*\i-3)/2}
+                \pgfmathsetmacro{\right}{\xcoord+\ystackwidth*(2*\i-1)/2}
+                \pgfmathsetmacro{\bottom}{0}
+                \foreach \j in {0,...,9}{
+                    % \foreach \j in {0,...,0}{
+                    \pgfmathsetmacro{\colour}{\colours[\j]}
+                    \pgfmathsetmacro{\top}{\bottom+\datas[\i][\j][\k]}
+
+                    \edef\temp{
+                        \noexpand
+                        \draw[
+                            fill=\colour,
+                            postaction={pattern=\hatch},
+                            pattern color=black,
+                            % draw=\border
+                        ] (axis cs:\left,\bottom) rectangle (axis cs:\right,\top);
+                    }
+                    \temp
+
+                    \global\let\bottom=\top
+                }
+            }
+        }
+    \end{axis}
+
+    % \matrix [
+    %     matrix of nodes,
+    %     anchor=north,
+    %     nodes={
+    %         anchor=west,
+    %         font=\sffamily\small,
+    %         inner sep=0pt,
+    %         minimum width=0.3cm,
+    %         minimum height=0.3cm
+    %     },
+    %     column sep=1pt,
+    %     row sep=1pt,
+    %     draw,
+    %     % ampersand replacement=\&
+    %     % rounded corners
+    % ] at (xlabel_b.south)
+    % {
+    %     % \legendmat
+    %     \node[draw,fill=violet]{}; & \node{Duplication Action}; & \node[draw=none,minimum width=1mm] {}; &
+    %     \node[draw,fill=teal]{}; & \node{Contradictory Action}; & \node[draw=none,minimum width=1mm] {}; &
+    %     \node[draw,fill=orange]{}; & \node{Accumulation Impact}; & \node[draw=none,minimum width=1mm] {};&
+    %     \node[draw,fill=olive]{}; & \node{Reduction Impact}; & \node[draw=none,minimum width=1mm] {};&
+    %     \node[draw,fill=darkgray]{}; & \node{Force Action}; & \node[draw=none,minimum width=1mm] {};
+    %     \\
+    %     \node[draw,fill=yellow]{}; & \node{Block Action}; & \node[draw=none,minimum width=1mm] {}; &
+    %     \node[draw,fill=magenta]{}; & \node{Disorder Action}; & \node[draw=none,minimum width=1mm] {}; &
+    %     \node[draw,fill=cyan]{}; & \node{Chain Enable}; & \node[draw=none,minimum width=1mm] {};&
+    %     \node[draw,fill=pink]{}; & \node{Chain Loop}; & \node[draw=none,minimum width=1mm] {};&
+    %     \node[draw,fill=lime]{}; & \node{Chain Disable}; & \node[draw=none,minimum width=1mm] {};
+    %     \\
+    % };
+    \matrix [
+        matrix of nodes,
+        anchor=north west,
+        nodes={
+            anchor=west,
+            font=\sffamily\tiny,
+            inner sep=0pt,
+            minimum width=0.2cm,
+            minimum height=0.2cm
+        },
+        column sep=1pt,
+        row sep=1pt,
+        draw,
+        % ampersand replacement=\&
+        % rounded corners
+        % ] at ($(plot_a.north east) !1/2! (plot_b.north east)$)
+    ] at ($(plot_b.north west) + (0.1,-0.2)$)
+    {
+        % \legendmat
+        \node[draw,fill=violet]{}; & \node{Duplication Action};&
+        \node[draw,fill=teal]{}; & \node{Contradictory Action};
+
+        \\
+        \node[draw,fill=orange]{}; & \node{Accumulation Impact};&
+        \node[draw,fill=olive]{}; & \node{Reduction Impact};
+
+        \\
+        \node[draw,fill=darkgray]{}; & \node{Force Action};&
+        \node[draw,fill=yellow]{}; & \node{Block Action};
+        \\
+        \node[draw,fill=magenta]{}; & \node{Disorder Action};&
+        \node[draw,fill=cyan]{}; & \node{Chain Enable};
+        \\
+        \node[draw,fill=pink]{}; & \node{Chain Loop};&
+        \node[draw,fill=lime]{}; & \node{Chain Disable};
+        \\
+    };
+\end{tikzpicture}

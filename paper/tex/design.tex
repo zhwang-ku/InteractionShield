@@ -1,0 +1,450 @@
+\section{\toolname{}~Design}
+\label{sec-system}
+
+\begin{figure}[t]
+    \centering
+    \captionsetup{font=footnotesize}
+    \caption{Architecture of \toolname{}.}
+    \includegraphics[width=1\linewidth]{pic/architecture.pdf}
+    % \input{pic/inter_architecture}
+    \label{fig:architecture}
+    % \vspace{-4mm}
+\end{figure}
+
+In this section, we present \toolname{}, a conflict analysis framework developed to detect and resolve conflicts in a multi-app, multi-platform environment. As illustrated in Figure~\ref{fig:architecture}, \toolname{} analyzes the app, constructs rules and chains (i.e., {\em Rule and Chain Constructor}), evaluates risk scores and classifies rule conflicts (i.e., {\em Risk Analyzer}), detects conflicts (i.e., {\em Conflicts Detector}), and resolves conflicts (i.e., {\em Conflicts Resolver}).
+%\vspace{1mm}
+\subsection{Rule and Chain Constructor}
+\label{sub-rule-extractor}
+
+\begin{lstlisting}[caption={The rule representation format.},
+label={lst:rule}, float=t, escapeinside={(*@}{@*)}, belowskip=-3mm]
+predicate ::= (attribute)(operator)(value)
+event     ::= (device).(predicate)
+trigger   ::= (event)+
+action    ::= (event)
+rule      ::= (trigger)+ (*@$\Rightarrow$@*) (action)
+\end{lstlisting}
+
+% \vspace{1mm}
+\noindent {\bf Rule Representation.} Despite using different programming languages, IoT apps across platforms share common structures that support rule extraction. The process involves identifying trigger and action components, then analyzing the rule models implemented in each app. Rules are then extracted based on the representation format provided in Listing~\ref{lst:rule}. An IoT app may contain multiple rules, each consisting of one or more triggers and a corresponding action. Both triggers and actions are expressed using atomic events, which serve as the fundamental units of rule representation. An atomic event is defined by a device type (e.g., {\em light}) and a binary predicate. A binary predicate consists of an attribute (e.g., {\em switch}), an operator (e.g., {\em =}), and a value (e.g., {\em on}).
+
+% \noindent {\bf Device Profile.} IoT platforms use different
+% approaches to abstract and connect devices, yet they offer a
+% unified method for users to access device profile information
+% through their APIs. These APIs enable users and developers to
+% create applications, automations, and services that discover and
+% control devices, access device metadata, and retrieve real-time
+% device states or data. For instance, SmartThings offers a range
+% of standard \textit{capabilities} for device integration, and
+% users can also define custom capabilities to characterize unique
+% features of custom devices. The SmartThings Devices API allows
+% users to control devices connected to the SmartThings Platform,
+% access device metadata, and retrieve device states, including
+% information such as capability, location, manufacturer, device
+% ID, device type, device name, and label. Similarly, OpenHAB
+% introduces the concept of \textit{Things} and \textit{Items} to
+% represent the entities physically added to the system. It
+% provides a REST API for retrieving OpenHAB data, inspecting
+% OpenHAB \textit{Bindings/Things/Items}, or injecting data and
+% triggering events. This API includes information about each
+% device's location in floor plans, device types, and device
+% labels. IFTTT also offers service and connect APIs to fetch
+% details of each connection, including the connection ID, device
+% name, and location.
+
+% \noindent {\bf Unique Profiling.} Due to differences in device
+% connection mechanisms, even the same device on different
+% platforms may have distinct device metadata. Therefore, we need
+% to manage each device and generate unique device profile
+% information from the connected IoT platforms. We first gather
+% lists of supported devices from each platform, merge the commands
+% and attributes supported, and create a device function mapping.
+% To profile each device, we assign a global device ID, maintain a
+% mapping from the global device ID to each platform device
+% metadata, record the device type, and retrieve corresponding
+% commands and attributes from the device function mapping.
+
+\noindent {\bf Components Identification.} Each IFTTT applet can be crawled as a key-value mapping, from which we can directly identify all rule components. SmartApps are written in the Groovy, while OpenHAB apps use a Java-based domain-specific language (DSL) with Groovy-compatible syntax. To analyze both, we parse their source code into abstract syntax trees (ASTs) using the Groovy compiler's \textit{ScriptToTreeNodeAdapter} class and then build a control flow graph (CFG) for static analysis. 
+
+First, we extract device variable names and capabilities from the \textit{input} method call nodes (in SmartApps) or identify all properties from \textit{items} definitions (in OpenHAB), and the user assigns each variable its device type. Next, we traverse the CFG to locate action nodes, which appear as method-call nodes comprising a receiver, a method name, and an argument list (e.g., \textit{thermo.auto()} or \textit{light1.sendCommand(ON)}). If the receiver matches a known device variable and the method name corresponds to an officially documented command, we mark that node as an action. We normalize these commands into binary predicates, for instance, converting \textit{light.on()} into \textit{light.switch = on}. Next, we identify the entry nodes where the triggers are located. In SmartApps, the \textit{subscribe} method or calls to \textit{schedule} functions serve as potential entry nodes. They typically appear within lifecycle methods such as \textit{initialize}, \textit{install}, or \textit{update}. The \textit{subscribe} method binds event handlers to device attributes, locations, or app touch. Scheduling functions (i.e., \textit{schedule} or \textit{run*}) trigger event handler methods at specific times. OpenHAB rules follow the format ``when \textit{trigger}, if \textit{condition}, then \textit{action}'', entry points are defined by the clause between \textit{when} and \textit{then}.
+
+\noindent {\bf Rule and Chain Generation.} We traverse every execution path from entry point to action node, recording all predicates encountered along the way. From the Boolean expressions in \textit{if} statements and \textit{case} clauses within \textit{switch} statements, we derive constraints for each path. These entry points and associated constraints are used to generate trigger events, while the action nodes are converted to action events. Next, for each app, we extract its complete set of rules, for each rule, identify all adjacent rules to which it may link. Finally, we apply a depth-first traversal to enumerate every possible rule chain, extending each chain to its maximal length.
+
+% \begin{table}[t]
+%     \captionsetup{font=footnotesize}
+%     \caption{Clusters of commonly used devices.}
+%     \centering
+%     \begin{scriptsize}
+%         \begin{tabular}{p{1cm}|p{7cm}}
+%             % \begin{tabular}{l|l}
+%             \hline
+%             \textbf{Cluster} & \textbf{Devices}  \\ \hline \hline
+%             Activity & activity,bathtub,bed,shower,sleep \\ \hline
+%             Alarm & alarm \\ \hline
+%             Appliance &
+%             appliance,blender,blind,cleaner,conditioner,cooler,curtain,dishwasher,
+%             dryer,fan,freezer,light,mop,mower,printer,projector,refrigerator,washer,
+%             tv,thermostat,vacuum\\ \hline
+%             Battery & battery \\ \hline
+%             Car & car,vehicle \\ \hline
+%             Door &   door,garage,gate,window \\ \hline
+%             Fire &
+% coffee,cooker,cooktop,fireplace,fryer,heater,kettle,microwave,oven,stove\\ \hline
+%             Fitness & step,watch,wristband \\ \hline
+%             Gas & gas \\ \hline
+%             Health & body,health,medicine \\ \hline
+%             Location & geolocation \\ \hline
+%             Lock & lock \\ \hline
+%             Monitoring & camera,audio,image,speech,video \\ \hline
+%             Music & player,soundbar,speaker \\ \hline
+%             Power & outlet,power \\ \hline
+%             Presence & location mode,occupancy,presence \\ \hline
+%             Smoke &  dioxide,monoxide,smoke \\ \hline
+%             Water & faucet,valve,water,sprayer,sprinkle \\ \hline
+%         \end{tabular}
+%     \end{scriptsize}
+%     \label{tbl:dev_cluster}
+%     % \vspace{-10mm}
+% \end{table}
+
+% \begin{table}[t]
+%     \captionsetup{font=footnotesize}
+%     \caption{Risk score for device clusters. (L:Low, M:Medium, H:High)}
+%     \centering
+%     \begin{scriptsize}
+%         % \begin{tabular}{p{1cm}|p{6.8cm}}
+%         \begin{tabular}{l|ll|ll|ll}
+%             \hline
+%             \multirow{2}{*}{\textbf{Cluster}} &
+%             \multicolumn{2}{c|}{\textbf{Safety}} &
+%             \multicolumn{2}{c|}{\textbf{Privacy}} &
+%             \multicolumn{2}{c}{\textbf{Convenience}} \\ \cline{2-7}
+%             & On & Off & On & Off & On & Off \\ \hline
+%             Activity & L & L & M & L & L & L \\ \hline
+%             Alarm & L & H & L & L & L & L \\ \hline
+%             Appliance & L & L & M & L & L & M \\ \hline
+%             Battery & L & L & L & L & M & L \\ \hline
+%             Car & L & L & H & L & L & L \\ \hline
+%             Door & L & H & H & L & L & L \\ \hline
+%             Fire & H & L & M & L & L & M \\ \hline
+%             Fitness & L & L & H & L & L & L \\ \hline
+%             Gas & H & L & L & L & L & H \\ \hline
+%             Health & L & L & H & L & L & L \\ \hline
+%             Location & L & L & H & L & L & L \\ \hline
+%             Lock & H & L & L & H & L & L \\ \hline
+%             Monitoring & L & H & H & L & L & L \\ \hline
+%             Music & L & L & M & L & L & L \\ \hline
+%             Power & L & L & L & L & L & H \\ \hline
+%             Presence & L & L & L & H & L & L \\ \hline
+%             Smoke & L & H & L & L & L & L \\ \hline
+%             Water & H & L & L & L & L & M \\ \hline
+%         \end{tabular}
+%     \end{scriptsize}
+%     \label{tbl:risk_cluster}
+%     % \vspace{-10mm}
+% \end{table}
+
+% \begin{table}[t]
+%     \captionsetup{font=footnotesize}
+%     \caption{Risk score for device clusters.}
+%     \centering
+%     \begin{scriptsize}
+%         % \begin{tabular}{p{1cm}|p{6.8cm}}
+%         \begin{tabular}{l|ll|ll|ll}
+%             \hline
+%             \multirow{2}{*}{\textbf{Cluster}} & \multicolumn{2}{c|}{\textbf{Safety}} & \multicolumn{2}{c|}{\textbf{Privacy}} & \multicolumn{2}{c}{\textbf{Convenience}}                          \\ \cline{2-7} & On & Off & On & Off & On & Off \\ \hline
+%             \hline
+%             Activity                          & Low                                  & Low                                   & Medium                                   & Low  & Low    & Low    \\ \hline
+%             Alarm                             & Low                                  & High                                  & Low                                      & Low  & Low    & Low    \\ \hline
+%             Appliance                         & Low                                  & Low                                   & Medium                                   & Low  & Low    & Medium \\ \hline
+%             Battery                           & Low                                  & Low                                   & Low                                      & Low  & Medium & Low    \\ \hline
+%             Car                               & Low                                  & Low                                   & High                                     & Low  & Low    & Low    \\ \hline
+%             Door                              & Low                                  & High                                  & High                                     & Low  & Low    & Low    \\ \hline
+%             Fire                              & High                                 & Low                                   & Medium                                   & Low  & Low    & Medium \\ \hline
+%             Fitness                           & Low                                  & Low                                   & High                                     & Low  & Low    & Low    \\ \hline
+%             Gas                               & High                                 & Low                                   & Low                                      & Low  & Low    & High   \\ \hline
+%             Health                            & Low                                  & Low                                   & High                                     & Low  & Low    & Low    \\ \hline
+%             Location                          & Low                                  & Low                                   & High                                     & Low  & Low    & Low    \\ \hline
+%             Lock                              & High                                 & Low                                   & Low                                      & High & Low    & Low    \\ \hline
+%             Monitoring                        & Low                                  & High                                  & High                                     & Low  & Low    & Low    \\ \hline
+%             Music                             & Low                                  & Low                                   & Medium                                   & Low  & Low    & Low    \\ \hline
+%             Power                             & Low                                  & Low                                   & Low                                      & Low  & Low    & High   \\ \hline
+%             Presence                          & Low                                  & Low                                   & Low                                      & High & Low    & Low    \\ \hline
+%             Smoke                             & Low                                  & High                                  & Low                                      & Low  & Low    & Low    \\ \hline
+%             Water                             & High                                 & Low                                   & Low                                      & Low  & Low    & Medium \\ \hline
+%         \end{tabular}
+%     \end{scriptsize}
+%     \label{tbl:risk_cluster}
+%     % \vspace{-10mm}
+% \end{table}
+
+\subsection{Risk Analyzer}
+\label{sub-score}
+
+In Section~\ref{sub-sec-conf}, we analyzed and categorized rule conflicts. Next, we present the evaluation of risk scores. Actions directly affect the environment and change device states, making them the primary source of potential risks. Triggers, in contrast, serve only as conditions or events that initiate actions and do not alter the system state themselves. Consequently, a rule’s risk score is determined by the risks associated with its actions. At the chain level, the overall risk score is defined by the final rule in the chain, since its action ultimately determines the risk of the entire sequence.
+%We have analyzed and categorized rule conflicts in Section~\ref{sub-sec-conf}. Next, we discuss how risk scores are evaluated. Actions directly influence the environment and change the state of devices, making them the primary contributors to potential risks. Triggers serve as conditions or events that initiate actions, but do not themselves modify the system state or the environment. Therefore, a rule's risk score is derived from the risk score of its actions, reflecting the potential risks associated with those actions. At the chain level, the overall risk score is determined by the last rule in the chain, since its action ultimately defines the overall risk of the entire chain.
+
+The risk associated with a device in an IoT system is determined by its type, state, and operating scenario. For instance, a locked door during a fire emergency poses a serious safety hazard by blocking evacuation routes. Conversely, an unlocked door in an empty home compromises security, raising the risk of intrusion. To accurately evaluate this risk, we classify each device's operating scenario into one of three categories: \textit{Safety}, \textit{Privacy}, and \textit{Convenience}. Devices that prevent or mitigate physical harm or emergencies belong to the \textit{Safety} category. Devices that could expose sensitive information fall under \textit{Privacy}. Finally, devices mainly used for ease of living, without significant safety or privacy implications are classified as \textit{Convenience}. We analyzed a wide array of common IoT devices and grouped them into clusters (see Table \ref{tbl:dev_cluster}). We then examined each cluster's possible states and assigned a risk score for every scenario, as shown in Table \ref{tbl:risk_cluster}. For simplification and consistency, we normalize all device states to just two values: \textit{on} and \textit{off}. For example, a door that is \textit{open} maps to \textit{on}, while one that is \textit{closed} maps to \textit{off}. This approach standardizes risk evaluation across various devices and scenarios. When an IoT app's source code explicitly includes a category field (e.g., \textit{Safety \& Security}, \textit{Convenience}), we use it to determine the app's usage scenario. If this field is absent, we assign the scenario that yields the highest risk score for that action. Once an app's scenario has been determined, we then consult Table \ref{tbl:risk_cluster} to obtain the action's corresponding risk score.
+
+\subsection{Conflicts Detector}
+\label{sub-interference}
+To detect rule conflicts across multiple apps, we begin by modeling the logical, temporal, causal, and coreference relations between events (Table \ref{tbl:event_relation}). Next, we analyze how each relation gives rise to trigger, action and chain interference, as detailed in Table \ref{tbl:event_interference}. Finally, we apply the procedure summarized in Table \ref{tbl:rule_conflict} to pinpoint the resulting rule conflicts.
+
+\noindent {\bf Relation Modeling.} We describe how to model each relation using rule components, timing, predicates, device types, and device locations, ensuring conflicts are detected accurately.
+
+\noindent\underline{Logical Relation.} For any atomic events, we begin by identifying their device types and determining whether they serve as triggers or actions. We then extract the corresponding Boolean predicates. If the atomic events involve different device types, they are considered logically independent. To analyze other logical relations, we use the Python library SymPy, which supports symbolic mathematics. This allows us to determine whether the predicates are equal, contain one another, intersect, are disjoint, or together form a universal set. Each predicate is translated into either a SymPy interval or a finite set, and we apply SymPy's built-in methods to classify their relationships. When both predicates involve known constant values, the results can be computed directly. However, when the predicates include unknown variables, we enumerate all possible relationships between those variables to derive all valid outcomes.
+
+\noindent\underline{Temporal Relation.} While fully accurate time modeling cannot be achieved through static analysis, we assume that the temporal relations between events satisfy the timing constraints specified in Table~\ref{tbl:event_interference}. 
+Transmission delays may cause events to arrive out of order, potentially altering the intended execution sequence of rules that rely on concurrent, consecutive, or adjacent events. Such cases represent execution-level conflicts rather than contradictions in temporal logic and are rare in practice. Therefore, we assume no transmission delays and that an action executes immediately once its trigger fires. This assumption enables conservative static analysis to capture a broader range of event interferences and detect more potential conflicts.
+Furthermore, the logical relations between triggers help determine the temporal relations between actions: independent triggers yield nondeterministic execution, overlapping triggers lead to simultaneous actions, and disjoint triggers preclude concurrent execution.
+%if two triggers are independent, timing of action execution is non-deterministic; if the triggers overlap, the actions occur simultaneously; and if the triggers are disjoint, the actions cannot occur at the same time.
+
+\noindent\underline{Causal Relation.} The \textit{Cause} relation examines whether one event can influence another directly or indirectly, either through cyber or physical channels. For cyber channels, we compare the device types and states associated with both atomic events. If they are the same, a \textit{Cause} relation is inferred. For physical channels, we refer to the device associations and channel mappings described in ~\cite{wang2025privacyguard}. If both events involve devices that share the same physical channel, a \textit{Cause} relation is established. The \textit{Precondition} relation explores dependencies between dependable and the devices that rely on them (i.e., dependent devices). Dependent devices cannot function if their corresponding dependable devices are unavailable (e.g., turned off). We have identified three primary dependency channels: \textit{Electricity}, \textit{Water} and \textit{Gas}, which are summarized in Table~\ref{tbl:dep_model}, along with the dependable devices and the corresponding dependent devices. Certain devices (e.g., ovens) may depend on multiple channels (e.g., electricity and gas). An event is considered the \textit{Precondition} of another if the device associated with the first event appears in the set of dependable devices, and the device associated with the second event appears in the corresponding set of dependent devices.
+
+\begin{table}[t]
+    \captionsetup{font=footnotesize}
+    \caption{Dependency channels and device dependencies.}
+    \centering
+    % \begin{scriptsize}
+    \resizebox{\linewidth}{!}{
+        % \begin{tabular}{p{0.9cm}|p{2.1cm}|p{4.4cm}}
+        \begin{tabular}{l|l|p{5.5cm}}
+            \hline
+            \textbf{Channel} & \textbf{Dependable Devices} & \textbf{Dependent Devices}                                                                                                                                                              \\ \hline
+            \hline
+            Electricity      & outlet, plug                & blender, boiler, cooker, cooktop, dishwasher, fireplace, freezer, fryer, kettle, light, microwave, oven, printer, projector, TV, cleaner, fan, dryer, mop, refrigerator, vacuum, washer \\ \hline
+            Water            & water, valve, faucet        & dishwasher, kettle, sprinkler, sprayer, washer                                                                                                                                          \\ \hline
+            Gas              & gas                         & cooktop, fireplace, heater, vehicle, oven, stove                                                                                                                                        \\ \hline
+            % Door & door & lock, doorbell\\ \hline
+            % Internet & & \\ \hline
+            % Illumination & & \\ \hline
+        \end{tabular}
+    }
+    % \end{scriptsize}
+    \label{tbl:dep_model}
+\end{table}
+
+\noindent\underline{Coreference Relation.} The physical impact varies depending on the type of device and its current state. Table~\ref{tbl:coref_devs} categorizes devices according to their associated physical channels and effects. Devices are grouped into three types based on their effects: devices of type 1 or type 2 produce the same physical effects when activated, while those of type 1 and type 2 have opposing effects. Devices of type 3 exhibit variable effects depending on their states, for instance, an air conditioner may operate in heating or cooling mode based on its settings.
+
+\begin{table}[t]
+    \captionsetup{font=footnotesize}
+    \caption{Different types of devices grouped by physical channels.}
+    \centering
+    % \begin{scriptsize}
+    % \begin{tabular}{p{1.2cm}|p{2.7cm}|p{1.9cm}|p{1.3cm}}
+    \resizebox{\linewidth}{!}{
+        \begin{tabular}{l|p{3.5cm}|p{2.5cm}|p{2cm}}
+            \hline
+            \textbf{Channel} & \textbf{Type 1}                                     & \textbf{Type 2}        & \textbf{Type 3}               \\ \hline
+            \hline
+            Humidity         & dehumidifier, fan, vent                             & humidifier             &                               \\ \hline
+            Luminance        & light, blind, curtain                               &                        &                               \\ \hline
+            Power            & A/C, cooler, fireplace, heater, kettle, stove, oven &                        &                               \\ \hline
+            Smoke            & fireplace, heater, stove, oven                      & door, purifier, window &                               \\ \hline
+            Sound            & alarm, player, speaker, TV                          &                        &                               \\ \hline
+            Temperature      & fireplace, heater, stove, oven                      & cooler, fan            & A/C, thermostat, door, window \\ \hline
+            Water            & faucet, sprayer, sprinkler, valve                   &                        &                               \\ \hline
+        \end{tabular}
+    }
+    % \end{scriptsize}
+    \label{tbl:coref_devs}
+    \vspace{-5mm}
+\end{table}
+
+However, Coreference relations such as \textit{action accumulate}, \textit{action reduce}, and \textit{physical enable} and \textit{physical disable} depend strongly on real-world environmental factors (e.g., location, temperature, and humidity). Consequently, an environmental model is required to accurately represent how IoT devices interact in actual usage scenarios. 
+
+Building on the research from IoTSeer \cite{ozmen2022discovering}, we have adopted physical flow functions across 6 channels: \textit{Temperature}, \textit{Humidity}, \textit{Illuminance}, \textit{Sound}, \textit{Motion}, and \textit{Smoke}. Additionally, we have introduced a flow function for the \textit{Power} channel to further enhance the model. Each device is assigned a power consumption value, allowing us to either sum the usage of all active devices to assess whether it exceeds the power threshold, or to compute cumulative energy consumption over time and compare it against predefined energy limits. 
+
+We apply a real-world environmental model to compute $\Delta(h,l,l')$, which captures the directional influence of the shared channel $h$ between devices located at $l$ and $l'$, based on the specifications in Table~\ref{tbl:coref_devs}. A positive result signifies a \textit{Same} relation, whereas a negative result indicates an \textit{Opposite} relation. To enhance usability, a user interface (Figure~\ref{fig:gui}) is provided that allows users to specify the locations of IoT devices and initialize parameters such as temperature and humidity. Coreference relations are evaluated by determining whether there exists any point in time at which the relation holds. If such a moment exists, the coreference relation is deemed valid.
+
+% To determine whether the coreference relation is the
+% \textit{same} or \textit{opposite}, we define a function $P(d)$
+% to map a device $d$ to its associated set of physical channels.
+% We then check whether two devices share a common physical
+% channel $h$. If so,
+% In our modeling approach, we
+% track the temporal changes of
+% physical channels over time and identify critical values such as
+% minimum and maximum thresholds. This allows us to assess whether
+% other events are physically affected or not. For instance,
+% consider an action where a heater is turned on, and another
+% trigger associated with a temperature sensor is set to activate
+% when the temperature exceeds $90^{\circ}$F. In this scenario, we
+% only need to determine if the maximum temperature at the location
+% of the temperature sensor affected by the heater, will rise
+% sufficiently to reach $90^{\circ}$F or not. %By focusing on
+% critical values and the temporal evolution of physical
+% parameters, we can accurately predict the impact of related
+% events effectively.
+
+% Environmental attributes can be categorical(e.g., heater.on/off)
+% or numeric(e.g., temperature is $70^{\circ}$F).
+% In most cases, the chaining is established via cyber channels
+% with 100\% probability. For chaining over physical channels, the
+% trigger may be activated by environmental events resulting in a
+% <100\% probability.
+
+\noindent {\bf Interference and Conflict Detection.} 
+For each set of installed apps, we first detect \textit{trigger}, \textit{action}, and \textit{chain} interferences, as described in Section~\ref{sub-sec-inter}. These interferences are then used to classify rule conflicts according to the criteria in Table~\ref{tbl:rule_conflict}. To distinguish between deterministic and conditional conflicts, we first examine the trigger interferences listed in Table~\ref{tbl:rule_conflict}. For chain-related conflicts, the analysis is refined further: if the chain is formed via cyber channels, trigger interferences are used to determine the likelihood of conflict; for chains established through physical channels, the conflict is deterministic as long as the physical connection is valid, regardless of trigger interferences.
+
+Conflicts \textbf{C.1} and \textbf{C.9} require analyzing interactions among multiple rules, whereas the remaining conflict types involve only pairwise rule analysis. For conflicts \textbf{C.8} and \textbf{C.10}, we evaluate the action's risk score against a predefined risk level (set to medium by default in this paper). A conflict is confirmed only if the action's risk score exceeds this threshold, otherwise it is dismissed. For conflict \textbf{C.7}, users may specify additional action-ordering constraints based on their preferences (e.g., \textit{unlock the door} should occur before \textit{door opens}). In the case of \textbf{C.9}, we apply a cycle detection algorithm to identify loops in chains and assess whether a conflict exists. If the \textit{Chain Enable} conflict between every pair of adjacent rules is deterministic, then the \textit{Chain Loop} conflict is deterministic; otherwise, it is conditional.
+
+
+% \textit{lock the door} should occur after \textit{door closes}, and
+
+% We start by analyzing trigger interferences: if the triggers
+% overlap or form a universal set, the conflict is classified as
+% deterministic; otherwise, it is conditional. For conflicts
+% \textbf{C.1} through \textbf{C.7}, we further analyze action
+% interferences. In particular, \textbf{C.7} is treated as
+% conditional, since static analysis alone cannot accurately
+% determine timing.
+% \noindent\underline{Trigger Interference.} For any two trigger
+% events, we model each trigger event as a logical formula using
+% symbolic constraints. By utilizing Z3 solver, we can evaluate the
+% satisfiability of these formulas to determine the relationships
+% between the events. For instance, to check if two trigger events
+% intersect, we combine their formulas using the logical AND
+% operator. If the solver reports that the combined formula is
+% satisfiable, it indicates that the events intersect, meaning there
+% is at least one value that satisfies both formulas. If the solver
+% reports unsatisfiable, the events are disjoint. To determine if a
+% collection of triggers forms a universal set, we combine the
+% formulas using the logical OR. Then, we negate this disjunction and
+% use the Z3 solver to check if the negated condition is satisfiable.
+% If the solver reports unsatisfiable, it means the set of formulas
+% together forms a universal set.
+%
+% \noindent\underline{Action Interference.} For any two action
+% events, we begin by determining whether they are logically equal,
+% mutually exclusive, or opposite. If they are logically independent,
+% we first refer to Table~\ref{tbl:coref_devs} to determine the type
+% of devices involved in each action event and how they influence the
+% physical channel. If both devices belong to any of the three
+% categories of devices, they may introduce an accumulation or
+% reduction interference. Next, we assess whether the two devices
+% have a causal precondition relationship by determining if one is
+% categorized as a dependable device and the other as a dependent
+% device, as outlined in Table~\ref{tbl:dep_model}. In this case, the
+% activation of the dependable device may trigger the dependent
+% device, while deactivating the dependable device could block the
+% dependent device. To detect an action disorder, we need to examine
+% the sequence in which actions are executed and verify if any action
+% occurs out of the expected or required order. For example, a door
+% lock should be unlocked before the door is opened.
+%
+% \noindent\underline{Chain Interference.} For a trigger event and an
+% action event, if they are logically equal, contain one another, or
+% intersect, the action event can activate the trigger through cyber
+% enable interference. If they are logically opposite, the action
+% event disables the trigger through cyber disable interference. When
+% they are logically independent if the action event has a causal
+% relationship with the trigger and produces the same physical
+% effects as required by the trigger, it results in physical enable
+% interference; otherwise, it causes physical disable interference.
+%
+% \noindent {\bf Rule Conflicts Detection.} After identifying the
+% interferences, we classify the corresponding rule conflicts
+% according to Table~\ref{tbl:rule_conflict}. We begin by analyzing
+% trigger interferences: if triggers overlap or form a universal set,
+% the conflict is deterministic; otherwise, it is conditional. For
+% conflicts \textbf{C.1} to \textbf{C.7}, we need to analyze action
+% interferences. Specifically, \textbf{C.7} is conditional, as static
+% analysis cannot precisely determine timing. For \textbf{C.8} and
+% \textbf{C.10}, we evaluate the actions of the second rule in the
+% chain. If these actions involve privacy or safety risks, the
+% conflict is confirmed; otherwise, it is not. For \textbf{C.9}, we
+% utilize a cycle detection algorithm to identify loops within chains
+% and determine the presence of conflicts.
+
+\noindent {\bf Behavior Violation Detection.} IoT systems often involve many devices with varying functionalities. By defining behavior properties, users can specify how these devices should not interact through rules and chains, ensuring the system functions as intended under different conditions. For instance, a fire door should not close when a smoke alarm is triggered. We define each behavior property as ``Don't [ACTION] when [CONDITION]'', including behavior properties from prior work~\cite{celik2018soteria,alhanahnah2020scalable,yu2022tapinspector,yu2024tapfixer}, as detailed in Table~\ref{tbl:property}. For users without programming experience, we provide a user interface (Figure~\ref{fig:gui}(c)) that simplifies defining these behavior properties. A behavior violation happens when executing the rules or chains yields results that contradict the defined properties. To detect violations, we build a rule interaction graph that captures all the rules. Then, for each behavior property, take its condition and trace possible paths in the interaction graph to see if the corresponding action can occur. If path exists, the system exhibits a behavior violation.
+
+\subsection{Conflict Resolver}
+\label{sub-resolver}
+\noindent {\bf Conflicts Penalty.} Table~\ref{tbl:rule_conflict} assigns rankings to conflicts based on their potential harm, providing a basis for prioritizing mitigation. If a conflict directly causes clear and irreversible harm to system security or physical safety, it is categorized as {\em high risk}. For instance, {\em Contradictory Action} may cancel out opposing actions and lead to unpredictable effects. {\em Accumulation Impact} increases security or safety risks by amplifying effects on shared physical channels, such as raising temperature, intensifying noise, or overloading electrical capacity. 
+
+Conflicts that have the potential to cause serious harm but do not invariably lead to the worst-case outcome are classified as {\em medium risk}. For example, {\em Duplicate Actions} may be highly dangerous in healthcare settings but may only result in resource waste in routine tasks. {\em Force Action} becomes severe only when it leads to critical operations. Similarly, {\em Chain Enable} can escalate risk by unintentionally triggering unsafe actions, while {\em Chain Loop} activates multiple rules in a cycle. Both require all rules in the chain to be triggered and typically do not cause immediate harm. 
+
+Conflicts that result in manageable issues, such as minor inconvenience, reduced efficiency, or limited functionality, are considered {\em low risk}. {\em Reduction Impact} diminishes physical effects rather than intensifying them, thus generally posing less danger. {\em Disorder Action} typically disrupts the intended sequence of actions without creating significant safety hazards. {\em Block Action} and {\em Chain Disable} can mitigate harm by preventing risky actions but may cause only minor inconvenience when blocking harmless actions.
+
+% High-risk conflicts, such as \textit{Contradictory Action}, carry substantial danger. When contradictory actions execute simultaneously, they may cancel each other out and produce unpredictable effects. Similarly, \textit{Accumulation Impact} amplifies effects on shared physical channels, increasing safety and security risks. \textit{Chain Loops} pose a particularly serious threat due to infinite execution cycles, potentially leading to system disablement, resource exhaustion, and excessive energy consumption.
+%
+% Low-risk conflicts are less severe but still warrant attention. \textit{Reduction Impact} diminishes rather than amplify physical effects, making it less critical. \textit{Block Action} and \textit{Chain Disable} block high risk actions can reduce harm, while block benign actions may only cause minor inconvenience. \textit{Disorder Action} typically disrupts the intended order of actions rather than generating significant safety hazards.
+%
+% Rankings with the indicator \textit{Medium} determined by the specific actions involved and can be classified as either high-risk or low-risk. Conflicts tied to safety or privacy-related actions may result in serious harm or data leaks, while non-critical actions usually create only minor inefficiencies or inconveniences. \textit{Force Action} and \textit{Chain Enable} can lead to severe outcomes if they trigger risky actions, creating unpredictable and potentially dangerous situations. \textit{Duplicate Actions} also vary in risk. For example, duplicating healthcare actions may harm patients, while duplicating less critical actions, such as turning on lights, typically just waste resources.
+
+To evaluate conflicts within their specific context, we introduce a {\em conflict penalty} metric to quantify the associated risk. Suppose each action has a base risk score $S$, any action that violates one or more behavior properties within a chain increases its overall risk by the number of violations. In a scenario where an action appears in multiple chains and violates $B$ behavior properties, its final risk score is $B+S$. When a conflict involves multiple actions, the combined action risk is determined by averaging the final scores of these actions. The conflict penalty $P$ is computed by multiplying the conflict ranking $R$ by this average score as $P=R\times\frac{1}{n}\sum_{i=1}^{n}{\Bigl(S_i+B_i\Bigr)}$. The total system penalty aggregates all individual conflict penalties. By combining both the action's risk and the conflict's severity, this metric provides a weighted measure of overall impact, supporting effective mitigation strategies.
+
+% The total conflict penalty of the system is the sum of all
+% conflict penalties across different conflicts. This approach
+% provides a comprehensive assessment of the potential harm
+% caused by conflicts. The action risk score captures the
+% inherent risk of the action based on device type, state, and
+% scenario. The conflict ranking reflects the severity of the
+% conflict, with higher rankings assigned to conflicts that have
+% greater potential to cause harm. By multiplying these two
+% factors, the penalty score provides a weighted measure of the
+% conflict's impact, enabling effective prioritization and
+% mitigation strategies.
+
+\noindent {\bf Optimization-based Conflict Handling.} In large-scale rule sets, completely eliminating conflicts is often infeasible and, in many cases, unnecessary. Conflicts of minor significance can be tolerated, particularly when their associated risks are relatively low. We use optimization strategies to contain risks and strike an acceptable compromise. Our main goal is to identify a configuration of rules that preserves an acceptable risk level while maximizing system functionality, keeping as many useful, valid rules as possible. This approach yields a realistic system design, where certain conflicts may remain but do not severely compromise critical properties, and their impact can be minimized through optimization techniques.
+
+To resolve conflicts under these constraints, we define an objective function that seeks to maximize the number of rules while minimizing the overall conflict penalty score. Formally, this objective function is:
+$$\text{Minimize} \sum_{j\in \text{violations}}\Bigl(P_j \times
+t_j\Bigr) -\lambda\times\sum_{i\in \text{rules}} c_i$$
+
+Where $P_j$ is the conflict penalty, $t_j$ indicates whether the conflict is deterministic ($t_j=1$) or conditional($t_j=0.5$), $c_i$ is a binary variable indicating whether rule $i$ is included in the final system, and $\lambda$ is a tuning parameter that adjusts the trade-off between minimizing conflict penalties and maximizing the number of active rules. We use a genetic algorithm to solve this optimization problem.
+
+\begin{table}[t]
+    \captionsetup{font=footnotesize}
+    \caption{Accuracy comparison with IoTSan~\cite{nguyen2018iotsan}, Soteria~\cite{celik2018soteria}, IoTCom~\cite{alhanahnah2020scalable}, TAPInspector~\cite{yu2022tapinspector} and TAPFixer~\cite{yu2024tapfixer}.}
+    \centering
+    % \begin{scriptsize}
+    \resizebox{\linewidth}{!}{
+        \begin{tabular}{l|l|l|l|l|l|l}
+            % \begin{tabular}{p{0.16cm}|p{0.6cm}|p{0.6cm}|p{0.7cm}|p{1.3cm}|p{0.85cm}|p{1.7cm}}
+            \hline
+            \textbf{}    & \textbf{IoTSan} & \textbf{Soteria} & \textbf{IoTCom} & \textbf{TAPInspector} & \textbf{TAPFixer} & \textbf{\toolname{}} \\ \hline
+            \hline
+            \textbf{\#1} & $\fullcirc$     & $\fullcirc$      & $\fullcirc$     & $\fullcirc$           & $\fullcirc$       & $\fullcirc$          \\ \hline
+            \textbf{\#2} & $\emptycirc$    & $\halfcirc$      & $\halfcirc$     & $\halfcirc$           & $\halfcirc$       & $\fullcirc$          \\ \hline
+            \textbf{\#3} & $\emptycirc$    & $\fullcirc$      & $\fullcirc$     & $\fullcirc$           & $\fullcirc$       & $\fullcirc$          \\ \hline
+            \textbf{\#4} & $\emptycirc$    & $\emptycirc$     & $\halfcirc$     & $\halfcirc$           & $\halfcirc$       & $\fullcirc$          \\ \hline
+            \textbf{\#5} & $\emptycirc$    & $\emptycirc$     & $\halfcirc$     & $\halfcirc$           & $\halfcirc$       & $\fullcirc$          \\ \hline
+            \textbf{\#6} & $\emptycirc$    & $\emptycirc$     & $\halfcirc$     & $\halfcirc$           & $\halfcirc$       & $\fullcirc$          \\ \hline
+            \textbf{\#7} & $\emptycirc$    & $\emptycirc$     & $\emptycirc$    & $\halfcirc$           & $\halfcirc$       & $\fullcirc$          \\ \hline
+            \textbf{\#8} & $\emptycirc$    & $\emptycirc$     & $\emptycirc$    & $\halfcirc$           & $\halfcirc$       & $\fullcirc$          \\
+            \hline
+        \end{tabular}
+    }
+    % \end{scriptsize}
+    \flushleft
+    {Note: $\fullcirc$: detected; $\halfcirc$: partially detected; $\emptycirc$: not detected.}
+
+    \label{tbl:eval-acc}
+    % \vspace{-5mm}
+\end{table}
+
+\begin{table}[t]
+    \captionsetup{font=footnotesize}
+    \caption{Accuracy comparison with HomeGuard~\cite{chi2020cross}.}
+    \centering
+    % \begin{scriptsize}
+    % \begin{tabular}{l|l|l|l|l|l|l|l|l|l|l}
+    \resizebox{\linewidth}{!}{
+        \begin{tabular}{l|l|l|l|l|l|l|l|l|l|l}
+            % \begin{tabular}{p{1.7cm}|p{0.2cm}|p{0.2cm}|p{0.2cm}|p{0.2cm}|p{0.2cm}|p{0.2cm}|p{0.2cm}|p{0.2cm}|p{0.2cm}|p{0.2cm}}
+            \hline
+            \textbf{}            & \textbf{\#1} & \textbf{\#2} & \textbf{\#3} & \textbf{\#4} & \textbf{\#5} & \textbf{\#6} & \textbf{\#7} & \textbf{\#8} & \textbf{\#9} & \textbf{\#10} \\ \hline
+            \hline
+            \textbf{HomeGuard}   & \halfcirc    & \halfcirc    & \halfcirc    & \halfcirc    & \halfcirc   & \fullcirc    & \halfcirc   & \halfcirc    & \halfcirc    & \halfcirc    \\  \hline
+            \textbf{\toolname{}} & \fullcirc    & \fullcirc    & \fullcirc    & \fullcirc    & \fullcirc    & \fullcirc    & \fullcirc    & \fullcirc    & \fullcirc    & \fullcirc     \\ \hline
+        \end{tabular}
+        % \end{scriptsize}
+    }
+    \flushleft
+    {Note: $\fullcirc$: detected; $\halfcirc$: partially detected; $\emptycirc$: not detected.}
+
+    \label{tbl:eval-homeguard}
+    % \vspace{-3mm}
+\end{table}

@@ -1,0 +1,213 @@
+\def\datas{{
+        {{0.67,2.91,6.77,11.68,18.77},{2.92,14.41,31.58,57.80,89.48},{0.47,2.15,5.52,8.93,13.78},{0.45,2.28,6.01,9.53,15.41},{0.16,0.73,1.74,2.85,4.63},{0.13,0.59,1.54,2.39,4.25},{0.79,4.04,8.84,14.94,24.01},{0.17,0.63,1.44,2.54,3.96},{0.20,0.35,0.64,0.83,1.10},{0.81,3.81,8.58,15.14,23.25}},{{0.05,0.23,0.52,0.92,1.48},{0.07,0.37,0.71,1.42,2.12},{0.01,0.05,0.13,0.22,0.33},{0.01,0.05,0.14,0.26,0.39},{0.01,0.02,0.06,0.11,0.15},{0.00,0.01,0.02,0.04,0.07},{0.00,0.00,0.00,0.00,0.00},{0.11,0.61,1.35,2.29,3.41},{0.47,0.86,1.51,1.76,2.44},{0.04,0.25,0.50,1.06,1.51}}
+}}
+
+% \def\legends{{
+%         "Duplication Action",
+%         "Contradictory Action",
+%         "Accumulation Impact",
+%         "Reduction Impact",
+%         "Force Action",
+%         "Block Action",
+%         "Disorder Action",
+%         "Chain Enable",
+%         "Chain Loop",
+%         "Chain Disable"
+% }}
+%
+% \def\legendmat{}
+% \foreach \i in {0,...,1}{
+%     \foreach \j in {0,...,4} {
+%         \pgfmathsetmacro{\name}{\legends[\i*5+\j]}
+%         \pgfmathsetmacro{\colour}{\colours[\i*5+\j]}
+%         \begingroup\edef\temp{
+%             \endgroup
+%             \noexpand\gappto\noexpand\legendmat{
+%                 \noexpand \node[draw,fill=\colour]{}; \&
+%                 \noexpand \node{\name}; \&
+%                 \noexpand \node[draw=none,minimum width=1mm] {}; \&
+%             }
+%         }
+%         \temp
+%     }%
+%     \gappto\legendmat{\\}
+% }
+
+\pgfplotsset{
+    width=12cm,
+    height=4cm,
+    xlabel style={
+        yshift=2mm,
+        font=\scriptsize
+    },
+    % ylabel style={
+    %     yshift=-2mm,
+    %     font=\scriptsize
+    % },
+    xmin=5-2,
+    xmax=25+2,
+    tick label style={font=\scriptsize},
+    title style={yshift=-1mm, font=\scriptsize}
+}
+\begin{tikzpicture}
+    \def\vertsep{2mm}
+    \def\ybarwidth{1.5mm}
+    % (a)
+    \begin{axis}[
+            ybar=0pt,
+            bar width=\ybarwidth,
+            xtick={5, 10, 15, 20, 25},
+            xticklabels=\empty,
+            ymin=0,
+            ylabel=\# Conditional,
+            title=(a),
+            name=plot_a,
+            ylabel style={
+                yshift=-2mm,
+                font=\scriptsize
+            },
+        ]
+        \foreach \i in {0,...,9}{
+            \pgfmathsetmacro{\colour}{\colours[\i]}
+            \pgfmathsetmacro{\ya}{\datas[0][\i][0]}
+            \pgfmathsetmacro{\yb}{\datas[0][\i][1]}
+            \pgfmathsetmacro{\yc}{\datas[0][\i][2]}
+            \pgfmathsetmacro{\yd}{\datas[0][\i][3]}
+            \pgfmathsetmacro{\ye}{\datas[0][\i][4]}
+            \edef\temp{
+                \noexpand
+                \addplot [
+                    fill=\colour
+                ] coordinates {
+                    (5,\ya)
+                    (10,\yb)
+                    (15,\yc)
+                    (20,\yd)
+                    (25,\ye)
+                };
+            }
+            \temp
+        }
+    \end{axis}
+
+    % (b)
+    \begin{axis}
+        [
+            at={
+                ($(plot_a.south)+(0,-\vertsep)$)
+            },
+            anchor=north,
+            ybar=0pt,
+            bar width=\ybarwidth,
+            xlabel style={
+                name=xlabel_b
+            },
+            ymin=0,
+            xtick={
+                5,
+                10,
+                15,
+                20,
+                25
+            },
+            xlabel=\# Apps,
+            ylabel=\# Deterministic,
+            ylabel style={
+                yshift=-1mm,
+                font=\scriptsize
+            },
+            title=(b),
+            name=plot_b,
+        ]
+        \foreach \i in {0,...,9}{
+            \pgfmathsetmacro{\colour}{\colours[\i]}
+            \pgfmathsetmacro{\ya}{\datas[1][\i][0]}
+            \pgfmathsetmacro{\yb}{\datas[1][\i][1]}
+            \pgfmathsetmacro{\yc}{\datas[1][\i][2]}
+            \pgfmathsetmacro{\yd}{\datas[1][\i][3]}
+            \pgfmathsetmacro{\ye}{\datas[1][\i][4]}
+            \edef\temp{
+                \noexpand
+                \addplot [
+                    fill=\colour
+                ] coordinates {
+                    (5,\ya)
+                    (10,\yb)
+                    (15,\yc)
+                    (20,\yd)
+                    (25,\ye)
+                };
+            }
+            \temp
+        }
+    \end{axis}
+
+    \matrix [
+        matrix of nodes,
+        anchor=north west,
+        nodes={
+            anchor=west,
+            font=\sffamily\tiny,
+            inner sep=0pt,
+            minimum width=0.2cm,
+            minimum height=0.2cm
+        },
+        column sep=1pt,
+        row sep=1pt,
+        draw,
+        % ampersand replacement=\&
+        % rounded corners
+        % ] at ($(plot_a.north east) !1/2! (plot_b.north east)$)
+    ] at ($(plot_a.north west) + (0.1,-0.2)$)
+    {
+        % \legendmat
+        \node[draw,fill=violet]{}; & \node{Duplication Action};&
+        \node[draw,fill=teal]{}; & \node{Contradictory Action};
+
+        \\
+        \node[draw,fill=orange]{}; & \node{Accumulation Impact};&
+        \node[draw,fill=olive]{}; & \node{Reduction Impact};
+
+        \\
+        \node[draw,fill=darkgray]{}; & \node{Force Action};&
+        \node[draw,fill=yellow]{}; & \node{Block Action};
+        \\
+        \node[draw,fill=magenta]{}; & \node{Disorder Action};&
+        \node[draw,fill=cyan]{}; & \node{Chain Enable};
+        \\
+        \node[draw,fill=pink]{}; & \node{Chain Loop};&
+        \node[draw,fill=lime]{}; & \node{Chain Disable};
+        \\
+    };
+    % \matrix [
+    %     matrix of nodes,
+    %     anchor=north,
+    %     nodes={
+    %         anchor=west,
+    %         font=\sffamily\normalsize,
+    %         inner sep=0pt,
+    %         minimum width=0.3cm,
+    %         minimum height=0.3cm
+    %     },
+    %     column sep=1pt,
+    %     row sep=1pt,
+    %     draw,
+    %     % ampersand replacement=\&
+    %     % rounded corners
+    % ] at (xlabel_b.south)
+    % {
+    %     % \legendmat
+    %     \node[draw,fill=violet]{}; & \node{Duplication Action}; & \node[draw=none,minimum width=1mm] {}; &
+    %     \node[draw,fill=teal]{}; & \node{Contradictory Action}; & \node[draw=none,minimum width=1mm] {}; &
+    %     \node[draw,fill=orange]{}; & \node{Accumulation Impact}; & \node[draw=none,minimum width=1mm] {};&
+    %     \node[draw,fill=olive]{}; & \node{Reduction Impact}; & \node[draw=none,minimum width=1mm] {};&
+    %     \node[draw,fill=darkgray]{}; & \node{Force Action}; & \node[draw=none,minimum width=1mm] {};
+    %     \\
+    %     \node[draw,fill=yellow]{}; & \node{Block Action}; & \node[draw=none,minimum width=1mm] {}; &
+    %     \node[draw,fill=magenta]{}; & \node{Disorder Action}; & \node[draw=none,minimum width=1mm] {}; &
+    %     \node[draw,fill=cyan]{}; & \node{Chain Enable}; & \node[draw=none,minimum width=1mm] {};&
+    %     \node[draw,fill=pink]{}; & \node{Chain Loop}; & \node[draw=none,minimum width=1mm] {};&
+    %     \node[draw,fill=lime]{}; & \node{Chain Disable}; & \node[draw=none,minimum width=1mm] {};
+    %     \\
+    % };
+\end{tikzpicture}

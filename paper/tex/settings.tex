@@ -1,0 +1,203 @@
+\def\colours{{
+    % colors
+        "violet",
+        "teal",
+        "orange",
+        "olive",
+        "darkgray",
+        "yellow",
+        "magenta",
+        "cyan",
+        "pink",
+        "lime",
+        "blue",
+        "green",
+        "purple",
+        "red",
+        "brown",
+        "blue!80!black",
+        "red!80!black",
+        "yellow!80!black",
+        "green!80!black",
+        "cyan!80!black",
+        "magenta!80!black",
+        "brown!80!black",
+        "lime!80!black",
+        "orange!80!black",
+        "pink!80!black",
+        "gray!80!black",
+        "teal!80!black",
+        "violet!80!black",
+        "olive!80!black",
+        "purple!80!black",
+        "black!50",
+        "blue!50!white",
+        "red!50!white",
+        "lightgray",
+        "darkgray",
+        "gray",
+        "white",
+        "black",
+}}
+
+\def\exotics{{
+    % colors
+        "red",
+        "blue",
+        "brown",
+        "green",
+        "brown!80!black",
+        "red!70!white",
+        "teal!80!black",
+        "cyan!80!black",
+        "yellow!60!black",
+        "lime!80!black",
+        "orange!80!black",
+        "red!80!black",
+        "gray",
+        "red!80!black"
+}}
+
+\def\hatches{{
+    % hatches
+        "north west lines",
+        "crosshatch",
+        "crosshatch dots",
+        "north east lines",
+        "grid",
+        "dots",
+        "bricks",
+        "checkerboard"
+}}
+
+\def\markers{{
+    % markers
+        "square*",
+        "*",
+        "triangle*",
+        "diamond*",
+        "pentagon*",
+        "square",
+        "o",
+        "triangle",
+        "diamond",
+        "pentagon",
+}}
+
+\def\scales{{
+    % markers scales
+        "1.0",
+        "1.1",
+        "1.4",
+        "1.6",
+        "1.2",
+        "1.0",
+        "1.1",
+        "1.4",
+        "1.6",
+        "1.2",
+}}
+
+\pgfplotsset{
+    % pgfplotsset
+        % every axis plot/.style={line width=1pt},
+        % every node/.style={
+            %     font=\sffamily\scriptsize,
+            % },
+        compat=1.18,
+        label style={
+            font=\sffamily,
+        },
+        xlabel style={
+            font=\sffamily,
+        },
+        ylabel style={
+            font=\sffamily,
+        },
+        title style={
+            font=\sffamily,
+            anchor=north,
+            at={
+                (0.5,0.98)
+            }
+        },
+        tick label style={
+            font=\sffamily,
+        },
+        legend style={
+            font=\sffamily,
+            anchor=north west,
+            at={
+                (0.02,0.98)
+            }
+        },
+        major tick length=0pt,
+        % minor tick length=0pt,
+        xtick style={draw=none},
+        xtick pos=bottom,
+        ytick pos=left,
+        % enlargelimits=0.05,
+}
+
+\tikzset{
+    % tikzset
+        arrow/.style={ -{Stealth[scale=1.1]}, line width=1pt },
+        % arrow/.style={-Stealth, thick},
+        big_arrow/.style={ line width=6pt, cyan!65!blue, -{Stealth[length=12pt, width=12pt]} },
+        base_node/.style={
+            draw,
+            thick,
+            inner sep=0pt,
+            text centered,
+            align=center,
+            font=\sffamily,
+            minimum width=1cm,
+            minimum height=0.6cm,
+        },
+        trigger/.style={
+            base_node,
+            ellipse
+        },
+        condition/.style={
+            base_node,
+            diamond,
+            aspect=1
+        },
+        action/.style={
+            base_node,
+            rectangle
+        },
+        frame/.style={
+            draw,
+            dashed,
+            thick,
+            inner sep=14pt
+        },
+        frame_gray/.style={
+            frame,
+            fill=gray,
+            fill opacity=0.3
+        },
+        big_frame/.style={
+            draw,
+            line width=1.5pt,
+            inner sep=10pt
+        },
+        info/.style={
+            text=red,
+            align=center,
+            font=\sffamily,
+        },
+        box/.style={
+            base_node,
+            rounded corners=3pt,
+            minimum width=3.5cm,
+            minimum height=1.2cm,
+        },
+        title/.style={
+            font=\bfseries,
+            align=center
+        },
+        font=\sffamily,
+        node distance=0.4cm and 1cm
+}

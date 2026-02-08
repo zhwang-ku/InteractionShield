@@ -1,0 +1,92 @@
+\pgfplotsset{
+    width=12cm,
+    height=4cm,
+    xlabel style={
+        yshift=2mm,
+        font=\scriptsize
+    },
+    ylabel style={
+        yshift=-2mm,
+        font=\scriptsize
+    },
+    tick label style={font=\scriptsize},
+    title style={font=\scriptsize},
+    every axis plot/.append style={
+        line width=1pt
+    },
+    legend cell align={left},
+    title style={yshift=-1mm, font=\scriptsize},
+    xtick distance=5,
+    xmin=5-1,
+    xmax=25+1,
+}
+\begin{tikzpicture}
+    \def\vertsep{1mm}
+
+    \begin{axis}[
+            % ytick={10, 20, 30, 40},
+            xticklabels=\empty,
+            title={(a)},
+            ylabel=\# Rules,
+            y label style={yshift=1.5mm},
+            ytick distance=10,
+            name=plot_a,
+            legend style={at={(0.02,0.98)}, anchor=north west}
+        ]
+        \pgfmathsetmacro{\markera}{\markers[0]}
+        \pgfmathsetmacro{\markerb}{\markers[1]}
+        \pgfmathsetmacro{\adjust}{\scales[0]}
+        \pgfmathsetmacro{\coloura}{\colours[0]}
+        \pgfmathsetmacro{\colourb}{\colours[1]}
+
+        \pgfplotstableread{
+        x        y               z
+        5        9.290000        8.062000
+        10       18.498000       15.596000
+        15       28.664000       23.732000
+        20       36.550000       29.958000
+        25       45.700000       38.744000
+        }\rules
+
+        \addplot[\coloura, mark=\markera, mark options={ solid, fill=\coloura, scale=\adjust } ] table[x=x, y=y] {\rules};
+        \addplot[\colourb, mark=\markerb, mark options={ solid, fill=\colourb, scale=\adjust } ] table[x=x, y=z] {\rules};
+
+        \legend{\sffamily\tiny{Before Resolution}, \sffamily\tiny{After Resolution}}
+    \end{axis}
+
+    \begin{axis}[
+            at={
+                % ($(plot_a.east)+(\horisep,0)$)
+                ($(plot_a.south)+(0,-\vertsep)$)
+            },
+            % anchor=west,
+            anchor=north,
+            title={(b)},
+            xlabel=\# Apps,
+            ylabel=Penalty,
+            ytick distance=100,
+            % ytick={100, 200, 300, 400},
+            name=plot_b,
+            legend style={at={(0.02,0.98)}, anchor=north west}
+        ]
+        \pgfmathsetmacro{\markera}{\markers[0]}
+        \pgfmathsetmacro{\markerb}{\markers[1]}
+        \pgfmathsetmacro{\adjust}{\scales[0]}
+        \pgfmathsetmacro{\coloura}{\colours[0]}
+        \pgfmathsetmacro{\colourb}{\colours[1]}
+
+        \pgfplotstableread{
+        x        y               z
+        5        13.409167       1.987667
+        10       54.582333       11.701500
+        15       149.777333      34.339667
+        20       245.021833      63.003667
+        25       384.121833      113.803000
+        }\penalties
+
+        \addplot[\coloura, mark=\markera, mark options={ solid, fill=\coloura, scale=\adjust } ] table[x=x, y=y] {\penalties};
+        \addplot[\colourb, mark=\markerb, mark options={ solid, fill=\colourb, scale=\adjust } ] table[x=x, y=z] {\penalties};
+
+        % \legend{\sffamily\tiny{Before resolution}, \sffamily\tiny{After resolution}}
+    \end{axis}
+\end{tikzpicture}

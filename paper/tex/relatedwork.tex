@@ -1,0 +1,124 @@
+\section{Related work}
+
+IoT security has been extensively studied from multiple aspects, including firmware security ~\cite{sun2020hybrid,zhao2022large}, traffic analysis ~\cite{acar2020peek,luo2020context}, physical vulnerabilities ~\cite{ding2018safety,ding2021iotsafe,ozmen2022discovering}, overprivilege issues ~\cite{fernandes2016security}, device vulnerabilities ~\cite{babun2019system}, and policy enforcement ~\cite{tian2017smartauth,gu2020iotgaze,yahyazadeh2020patriot}.
+
+In particular, significant attention has been given to rule interactions~\cite{chi2023detecting,yu2022tapinspector,chi2022delay,huang2021conflict,chi2020cross,fu2020conflict,alhanahnah2020scalable,celik2019iotguard,wang2019charting,brackenbury2019users,corno2019empowering,celik2018soteria,ma2017cityguard,liang2016systematically}. For instance, ~\cite{chi2023detecting} focused on detecting cross manual-control interaction threats in multi-platform, multi-control-channel home environments,~\cite{yu2022tapinspector, chi2022delay} worked on detecting interaction vulnerabilities in delay-based automation scenarios, ~\cite{celik2018soteria,celik2019iotguard,chi2020cross,alhanahnah2020scalable} explored rule interference through static code analysis, ~\cite{wang2019charting,huang2021conflict} conducted conflict analysis in IFTTT based on text analysis, ~\cite{celik2019iotguard} proposed methods for enforcing policies on rule conflicts in real-time scenarios. Additionally, several studies ~\cite{huang2021conflict,fu2020conflict,brackenbury2019users,corno2019empowering,ma2017cityguard,liang2016systematically} have defined various types of rule conflicts, contributing to the overall understanding of rule interaction vulnerabilities.
+
+
+
+% \begin{table*}[t]
+%   \caption{Conflicts Classification In Previous Work}
+%   \centering
+%   \begin{scriptsize}
+%     % \begin{tabular}{c|c|c|c|c}
+%     \begin{tabular}{p{1.2cm}|p{2cm}|p{0.3cm}|p{11.9cm}}
+%       \hline
+%       Category                                            & Name &
+% ID             & Previous Work \\ \hline
+%       \hline
+%       \multirow{8}{*}{\makecell[c]{\\ \\ \\ \\ \\ \\ \\ \\ \\ Action\\Interference}}
+%  &Action Repeat & $\mathbb{A}.1$ &Action-Action Repeat, Exclusive
+% Event Coordination~\cite{alhanahnah2020scalable}, Condition
+% Inconsistency Conflict~\cite{ibrhim2020formal}, Opposite Execution
+% Actions Conflict~\cite{fu2020conflict}, Conditional Mutex
+% Conflict~\cite{fu2020conflict}, Same Repeated
+% Attributes~\cite{celik2019iotguard}~\cite{celik2018soteria}, Action
+% Duplicate~\cite{wang2019charting},
+    % Redundancies~\cite{corno2019empowering}, Inconsistent
+    % Events~\cite{celik2018soteria}.\\
+        %                                                           &Action
+        % Loop& $\mathbb{A}.2$ & Infinite
+        % Loop~\cite{chi2023detecting}~\cite{chi2022delay}~\cite{brackenbury2019users},
+        % Self Coordination~\cite{alhanahnah2020scalable}, Rule Dependency
+        % Conflict~\cite{ibrhim2020formal}, Rule Loop
+        % Conflict~\cite{fu2020conflict}, Cycle of Device
+        % Attributes~\cite{celik2019iotguard}, Action
+        % Loop~\cite{wang2019charting}, Loops~\cite{corno2019empowering},
+        % Direct Dependence Conflict, Indirect Dependence
+        % Conflict~\cite{sun2014conflict}.\\
+            %                                                           &Action
+            % Mutex& $\mathbb{A}.3$ &Action-Action
+            % Conflict~\cite{alhanahnah2020scalable},
+            % Inconsistencies~\cite{corno2019empowering}, Numeric Device
+            % Conflict~\cite{ma2017cityguard}. \\
+                %                                                           &Action
+                % Opposite & $\mathbb{A}.4$ &Race Condition, Potential Race
+                % Condition, Action Revert~\cite{chi2023detecting}, Action
+                % Conflict~\cite{chi2022delay}, Function-Function
+                % Conflict~\cite{huang2021conflict}, Action Interference
+                % Threats~\cite{chi2020cross}, Value Inconsistency Conflict,
+                % Non-Specified Conflict~\cite{ibrhim2020formal}, Attributes of
+                % Conflicting
+                % Values~\cite{celik2019iotguard}~\cite{celik2018soteria}, Action
+                % Revert~\cite{wang2019charting}, Race Condition of
+                % Events~\cite{celik2019iotguard}~\cite{celik2018soteria},
+                % Contradictory Action~\cite{brackenbury2019users}, Action
+                % Conflict~\cite{wang2019charting}, Opposite Device
+                % Conflict~\cite{ma2017cityguard}, Conflict Device
+                % Commands~\cite{liang2016systematically}, Execution
+                % Conflict~\cite{sun2014conflict}.\\
+                    %                                                           &Action
+                    % Accumulate & $\mathbb{A}.5$ &Cumulative Environment Impact
+                    % Conflict~\cite{huang2021conflict}, Additive Environmental
+                    % Conflict~\cite{ma2017cityguard}. \\
+                        %                                                           &Action
+                        % Reduce & $\mathbb{A}.6$ &Opposite Environment Impact
+                        % Conflict~\cite{huang2021conflict}, Value Inconsistency Conflict,
+                        % Non-Specified Conflict~\cite{ibrhim2020formal}, Environmental
+                        % Conflict~\cite{fu2020conflict}, Contradictory
+                        % Action~\cite{brackenbury2019users}, Opposite Envionmental
+                        % Conflict~\cite{ma2017cityguard}, Environment Mutual
+                        % Conflict~\cite{sun2014conflict}. \\
+                            %                                                           &Action
+                            % Force & $\mathbb{A}.7$ &\\
+                                %                                                           &Action
+                                % Block & $\mathbb{A}.8$ &Action Breaking, Device disabling
+                                % ~\cite{yu2022tapinspector}.\\
+                                    %                                                           &Action
+                                    % Disorder & $\mathbb{A}.9$ &Disordered Action Scheduling, Action
+                                    % Overriding, Condition Dynamic Blocking, Scheduled Condition
+                                    % Blocking~\cite{yu2022tapinspector}, Action Disordering Attack,
+                                    % Condition Disabling Attack, Condition Enabling Attack, Delayed
+                                    % Parallel Execution, Delayed Chained Execution~\cite{chi2022delay},
+                                    % Nondeterministic Timing~\cite{brackenbury2019users}, Duration
+                                    % Device Conflict, Dependent Environmental
+                                    % Conflict~\cite{ma2017cityguard}. \\ \hline
+                                    %       \multirow{6}{*}{\makecell[c]{\\ Trigger\\Interference}}
+                                    % &Trigger Redundant & $\mathbb{T}.1$ &Condition
+                                    % Bypass~\cite{chi2023detecting}~\cite{wang2019charting}, Redundancy
+                                    % Conflict, Useless Rule Conflict, Range Incomplete
+                                    % Conflict~\cite{ibrhim2020formal}, Conditional Coverage
+                                    % Conflict~\cite{fu2020conflict}, Repeated
+                                    % Triggering~\cite{brackenbury2019users}, Shadow Conflict, Execution
+                                    % Conflict~\cite{sun2014conflict}.\\
+                                        %                                                           &Trigger
+                                        % Accumulate & $\mathbb{T}.2$ &\\
+                                            %                                                           &Trigger
+                                            % Reduce & $\mathbb{T}.3$ &\\
+                                                %                                                           &Trigger
+                                                % Force & $\mathbb{T}.4$ &\\
+                                                    %                                                           &Trigger
+                                                    % Block & $\mathbb{T}.5$ &\\
+                                                        %                                                                 &Trigger
+                                                        % Disorder & $\mathbb{T}.6$ & Disabled Parallel Execution, Disabled
+                                                        % Chained Execution~\cite{chi2022delay}, Nondeterministic
+                                                        % Timing~\cite{brackenbury2019users}.\\ \hline
+                                                        %       \multirow{2}{*}{\makecell[c]{\\ \\ Chain\\Interference}}
+                                                        % &Chain Activate & $\mathbb{C}.1$ &Condition Enabling, Chained
+                                                        % Execution~\cite{chi2023detecting}, Chained Execution, Overlapping
+                                                        % Attack~\cite{chi2022delay}, Transitive Envionment Impact
+                                                        % Conflict~\cite{huang2021conflict}, Action Trigger, Action-Condition
+                                                        % Match~\cite{alhanahnah2020scalable}, Trigger Interference Threats,
+                                                        % Condition Interference Threats~\cite{chi2020cross}.\\
+                                                            %                                                           &Chain
+                                                            % Suppress & $\mathbb{C}.2$ &Condition
+                                                            % Disabling~\cite{chi2023detecting}, Tardy-channel-based Rule
+                                                            % Blocking, Condition Dynamic Blocking, Scheduled Condition Blocking,
+                                                            % Device disabling~\cite{yu2022tapinspector}, Action-Condition No
+                                                            % Match~\cite{alhanahnah2020scalable}, Condition Interference
+                                                            % Threats~\cite{chi2020cross}, Condition Block~\cite{wang2019charting}.\\ \hline
+                                                            %     \end{tabular}
+                                                            %   \end{scriptsize}
+                                                            %   % \captionsetup{font=footnotesize}
+                                                            %   \label{tbl:term_mapping}
+                                                            % \end{table*}
